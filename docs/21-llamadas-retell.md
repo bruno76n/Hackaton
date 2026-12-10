@@ -77,9 +77,10 @@ de 1. Sin «hablar mientras se ejecuta» (son instantáneas).
 Los horarios llevan un código corto por encargo (`h1`, `h2`…) para que el
 modelo no tenga que repetir ids largos. Ver `slots.code` en [datos](11-datos.md).
 
-**Seguridad de las funciones:** si Retell firma estas peticiones, se
-verifica la firma igual que en el webhook. Si no las firma, la URL lleva un
-secreto (`?k=FUNCTIONS_SECRET`) y se rechaza lo que no lo traiga.
+**Seguridad de las funciones:** Retell sí las firma (`X-Retell-Signature`,
+según «Custom function» en la documentación oficial). El servidor exige las dos
+cosas: la firma válida y el secreto `?k=FUNCTIONS_SECRET`, que va en
+`query_params` de cada función (campo oficial de la herramienta `custom`).
 
 ## Lanzar una llamada
 
@@ -166,7 +167,9 @@ de Retell para Telnyx:
    --import-number` usa Importar número del SDK con el número en E.164, la
    URI de terminación de Telnyx, usuario y contraseña, y el agente de
    salida. Telnyx pide un encabezado `X-Telnyx-Username` en las llamadas
-   salientes; si la documentación lo confirma, se agrega en la importación.
+   salientes. *Verificado:* la guía de Telnyx de Retell lo confirma, pero
+   Importar número no tiene campo de encabezados; se manda en cada llamada con
+   `custom_sip_headers` de Crear llamada (`voice/retell.py`).
 3. **Probar:** una llamada a un número de `TEST_PHONE_NUMBERS`. Si falla con
    un error de permisos del proveedor, revisar credenciales, encabezado y
    el perfil de salida.

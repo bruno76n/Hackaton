@@ -21,7 +21,7 @@ from app.config import Settings, get_settings
 from app.db import repo
 from app.db.pool import apply_schema, close_pool, open_pool
 from app.reader.claude import ClaudeReader
-from app.voice.retell import RetellVoice
+from app.voice.retell import RetellVoice, telnyx_sip_headers
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("ronda")
@@ -42,6 +42,7 @@ def build_voice(settings: Settings) -> RetellVoice | None:
         api_key=settings.retell_api_key,
         from_number=settings.retell_from_number,
         agent_id=settings.retell_agent_id,
+        sip_headers=telnyx_sip_headers(settings.telnyx_sip_username),
     )
 
 

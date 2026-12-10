@@ -40,7 +40,12 @@
   SDK oficial `anthropic`.
 - Una sola llamada con: el texto del encargo, el contenido del archivo
   (imagen o texto), la fecha de hoy con día de la semana y la zona horaria.
-- Se pide la salida con una herramienta `submit_task` y este esquema:
+- Se pide la salida con **salida estructurada** (JSON outputs: `messages.parse` con
+  un modelo Pydantic, que se manda como `output_config.format`) y este esquema.
+  *Corregido el 2026-12-10:* la documentación oficial dice que Claude Sonnet 5.5
+  responde 400 si se fuerza una herramienta con `tool_choice`, y recomienda JSON
+  outputs para respuestas con forma fija. Los campos vacíos van como `""`, no
+  `null`, para no usar uniones en el esquema:
 
 ```json
 {
@@ -68,7 +73,6 @@ Instrucciones clave para el modelo (van en el prompt del lector, en
   tarde» sin horas, usar 16:00 a 19:00 y anotarlo en `notes`.
 - `agent_instructions` nunca incluye datos de una persona en particular; es
   para todas.
-- Responder siempre con la herramienta, nunca con texto suelto.
 
 ## Después de leer
 

@@ -19,17 +19,32 @@ _EVENT_KINDS = {"call_started": "started", "call_ended": "ended", "call_analyzed
 _FINISHED_STATUSES = {"ended", "not_connected", "error"}
 
 
+def telnyx_sip_headers(username: str) -> dict[str, str]:
+    """Telnyx con credenciales pide `X-Telnyx-Username` (guía oficial de Retell para Telnyx)."""
+    return {"X-Telnyx-Username": username} if username else {}
+
+
 class RetellVoice:
-    def __init__(self, *, api_key: str, from_number: str, agent_id: str = ""):
+    def __init__(
+        self,
+        *,
+        api_key: str,
+        from_number: str,
+        agent_id: str = "",
+        sip_headers: dict[str, str] | None = None,
+    ):
         self._api_key = api_key
         self._from_number = from_number
         self._agent_id = agent_id
+        self._sip_headers = sip_headers or {}
         self._client = AsyncRetell(api_key=api_key, max_retries=1, timeout=15)
 
     async def start_call(
         self, *, to_number: str, variables: dict[str, str], metadata: dict[str, str]
     ) -> str:
-        extra = {"override_agent_id": self._agent_id} if self._agent_id else {}
+        extra: dict = {"override_agent_id": self._agent_id} if self._agent_id else {}
+        if self._sip_headers:
+            extra["custom_sip_headers"] = self._sip_headers
         try:
             response = await self._client.call.create_phone_call(
                 from_number=self._from_number,
