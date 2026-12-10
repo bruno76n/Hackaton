@@ -59,6 +59,8 @@ Los códigos se cargan desde la variable `ACCESS_CODES` al arrancar
 | `original_at` | timestamptz null | Su cita original, si la hay |
 | `note` | text | Lo que venía en la lista (motivo de la cita, etc.) |
 | `status` | text | Ver [flujo](03-flujo.md) |
+| `issues` | jsonb | Problemas de la fila para la revisión (`invalid_phone`, `duplicate_phone`…) |
+| `requeued` | boolean | Ya regresó una vez a la cola porque Retell no tenía lugar |
 | `outcome_note` | text | Lo que dijo o pidió la persona, en una frase |
 | `new_slot_id` | uuid FK null | Horario nuevo si reagendó |
 | `call_id` | text null | Id de la llamada en Retell |
@@ -116,6 +118,7 @@ Ver [seguridad y límites](50-seguridad-y-limites.md).
 | `id` | bigserial PK | |
 | `call_id` | text | |
 | `event` | text | Tipo de evento de Retell |
+| `task_id` | uuid FK null | Para borrarlo junto con el encargo |
 | `payload` | jsonb | El cuerpo completo, para depurar |
 | `received_at` | timestamptz | |
 
