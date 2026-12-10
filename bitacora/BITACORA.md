@@ -14,6 +14,7 @@ Una línea por parte terminada: fecha · fase · qué se hizo · commit.
 - 2026-12-10 · F1 · Lector con Claude (salida estructurada), archivos (foto, HEIC, Excel, CSV), revisión de teléfonos y endpoints de crear, ver y editar. Probado con un lector falso; el real espera la llave.
 - 2026-12-10 · F2 · Horarios apartados (8 pruebas, 5 corridas seguidas en verde), despachador, funciones y webhook de Retell con firma, `voice/prompt.md` y `voice/setup_retell.py`. 83 pruebas en verde. Llamadas reales esperan llaves y números.
 - 2026-12-10 · F3 · Panel `panel/` completo (acceso, nuevo, leyendo, revisar, en vivo, resultado, sondeo, recuperación al recargar, CSV con `deska.files.save`, aviso al terminar). Probado en Chromium con un SDK falso contra el servidor con voz simulada: de punta a punta, recarga a mitad de ronda, claro y oscuro. Falta cargarlo en Deska (Bruno).
+- 2026-12-10 · F4 · Errores revisados en el panel con el simulador (archivo ilegible, sin texto, código inválido, sin conexión y su aviso que se quita al volver; fuera de horario y topes muestran el mensaje del servidor). README, `agenda-video.csv` limpia y 4 capturas en `panel/screenshots/` (borrador hecho con el simulador, 1560×1280). ruff y pytest en verde (83). El ensayo general con llamadas reales espera llaves y números.
 
 ## Decisiones por revisar
 
@@ -30,6 +31,7 @@ Lo que Code decidió sin Bruno: qué opciones vio, cuál eligió y por qué.
 - **Panel `sdk: 1`** (no 7 como decía `docs/30`): la referencia dice que storage, files, on, setTitle y notify existen desde la 1. `category: productivity`. Host del servidor puesto como `ronda-demo.up.railway.app` en `panel.json` y `panel/js/config.js`: si Railway da otro, se cambia en los dos.
 - **Panel, textos nuevos:** «Descartar encargo» en revisión, confirmación al detener, «{n} en espera» y título «Detenido». Anotados en `docs/31`.
 - **Panel, en vivo:** «listas» cuenta todo estado final menos buzón y no contestó (esos van en «sin contestar»). Se sigue sondeando después de detener mientras haya llamadas en curso.
+- **Capturas de `panel/screenshots/`**: salen de Chromium con un SDK falso y la voz simulada, no de Deska. Muestran solo el panel. Si Bruno prefiere capturas tomadas dentro de Deska, se reemplazan con el mismo nombre.
 - **Columnas extra** respecto a `docs/11-datos.md`: `people.issues` (problemas de la fila, para la revisión), `people.requeued` (regresar a la cola una sola vez si Retell dice que no hay lugar) y `calls_log.task_id` (para borrar en cascada a los 7 días). Ya están en el documento.
 
 ## Falta de Bruno

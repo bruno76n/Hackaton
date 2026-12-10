@@ -13,6 +13,10 @@
     hoy…», las citas son de hoy.
 - `agenda-ejemplo.png`: la misma agenda como imagen de una libreta, para
   probar la lectura de fotos.
+- `agenda-video.csv`: versión limpia para el video (5 citas, sin casos con
+  error), por si la foto falla. **Antes de usarla**, cambia los teléfonos
+  `33 0000 000X` por los de `ALLOWED_DEMO_NUMBERS`; si no, el modo seguro no
+  los deja llamar.
 - **Los números son de ejemplo.** En modo seguro no se llaman; para probar
   llamadas reales se cambian por números de `TEST_PHONE_NUMBERS`.
 
