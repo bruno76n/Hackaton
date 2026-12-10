@@ -125,3 +125,7 @@ FN_CONFIRM_FAILED = "No se pudo confirmar ese horario; ya no está libre. Ofrece
 FN_ALREADY_CLOSED = "El resultado de esta llamada ya quedó registrado."
 FN_UNKNOWN_CALL = "No encontré esta llamada en el sistema."
 FN_OK = "Listo, quedó registrado."
+READER_NOT_CONFIGURED = "El lector no está configurado en el servidor (falta la llave)."
+VOICE_NOT_CONFIGURED = "El servicio de llamadas no está configurado."
+VOICE_BUSY = "No había líneas libres para llamar."
+VOICE_CALL_FAILED = "La llamada no se pudo hacer."

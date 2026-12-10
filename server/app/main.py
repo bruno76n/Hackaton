@@ -1,33 +1,72 @@
 """Punto de entrada del servidor de Ronda: crea la app, CORS, errores, rutas y el arranque.
 
-Al arrancar abre la base, aplica el esquema y carga los códigos de acceso. Los
-paneles de Deska mandan `Origin: null`, por eso CORS responde `*` (no hay cookies).
+Al arrancar abre la base, aplica el esquema, carga los códigos de acceso, crea el
+lector y la voz (si hay llaves) y lanza el barrido cada 20 s. Los paneles de Deska
+mandan `Origin: null`, por eso CORS responde `*` (no hay cookies).
 """
 
+import asyncio
+import contextlib
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app import dispatcher
+from app.api import retell_functions, retell_webhook, tasks
 from app.api.access import CallerDep
 from app.api.errors import install_error_handlers
-from app.config import get_settings
+from app.config import Settings, get_settings
 from app.db import repo
 from app.db.pool import apply_schema, close_pool, open_pool
+from app.reader.claude import ClaudeReader
+from app.voice.retell import RetellVoice
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+log = logging.getLogger("ronda")
+
+
+def build_reader(settings: Settings) -> ClaudeReader | None:
+    if not settings.ronda_anthropic_api_key:
+        log.warning("Falta RONDA_ANTHROPIC_API_KEY: el lector no funcionará")
+        return None
+    return ClaudeReader(settings.ronda_anthropic_api_key, settings.reader_model)
+
+
+def build_voice(settings: Settings) -> RetellVoice | None:
+    if not settings.retell_api_key:
+        log.warning("Falta RETELL_API_KEY: no se harán llamadas")
+        return None
+    return RetellVoice(
+        api_key=settings.retell_api_key,
+        from_number=settings.retell_from_number,
+        agent_id=settings.retell_agent_id,
+    )
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI):
+async def lifespan(app: FastAPI):
     settings = get_settings()
     pool = await open_pool(settings.effective_database_url)
     await apply_schema(pool)
     await repo.sync_access_codes(settings.parsed_access_codes())
+    app.state.settings = settings
+    app.state.reader = build_reader(settings)
+    app.state.voice = build_voice(settings)
+    sweeper = asyncio.create_task(dispatcher.sweep_forever(settings, lambda: app.state.voice))
     yield
+    sweeper.cancel()
+    with contextlib.suppress(asyncio.CancelledError):
+        await sweeper
     await close_pool()
 
 
 app = FastAPI(title="Ronda", lifespan=lifespan, docs_url=None, redoc_url=None)
 install_error_handlers(app)
+app.include_router(tasks.router)
+app.include_router(retell_functions.router)
+app.include_router(retell_webhook.router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
