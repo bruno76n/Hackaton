@@ -11,6 +11,9 @@ Una línea por parte terminada: fecha · fase · qué se hizo · commit.
 - 2026-12-10 · — · Archivos de creación entregados por el chat de planeación.
 - 2026-12-10 · F0 · Sesión en la nube: repo `bruno76n/Hackaton` (no `ronda`); `git push origin HEAD:main` funciona. Rama de la sesión: `claude/confident-faraday-372gir` (no se usa; todo va a `main`).
 - 2026-12-10 · F0 · Esqueleto del servidor: config, esquema, pool, `/health`, `/v1/me`, acceso por código, CORS, errores en español, Dockerfile y `railway.json`. 6 pruebas en verde.
+- 2026-12-10 · F1 · Lector con Claude (salida estructurada), archivos (foto, HEIC, Excel, CSV), revisión de teléfonos y endpoints de crear, ver y editar. Probado con un lector falso; el real espera la llave.
+- 2026-12-10 · F2 · Horarios apartados (8 pruebas, 5 corridas seguidas en verde), despachador, funciones y webhook de Retell con firma, `voice/prompt.md` y `voice/setup_retell.py`. 83 pruebas en verde. Llamadas reales esperan llaves y números.
+- 2026-12-10 · F3 · Panel `panel/` completo (acceso, nuevo, leyendo, revisar, en vivo, resultado, sondeo, recuperación al recargar, CSV con `deska.files.save`, aviso al terminar). Probado en Chromium con un SDK falso contra el servidor con voz simulada: de punta a punta, recarga a mitad de ronda, claro y oscuro. Falta cargarlo en Deska (Bruno).
 
 ## Decisiones por revisar
 
@@ -20,6 +23,13 @@ Lo que Code decidió sin Bruno: qué opciones vio, cuál eligió y por qué.
 - **Llave de Anthropic en la sesión:** no se puede poner como secreto de red para `api.anthropic.com` porque Claude Code usa ese mismo dominio. El lector se prueba contra Railway (donde vive `RONDA_ANTHROPIC_API_KEY`) o con la variable de entorno en el entorno «Ronda».
 - **Railway:** Dockerfile en `server/` + `server/railway.json` (salud en `/health`, una réplica). Opciones: Railpack automático o Dockerfile; elegí Dockerfile porque el arranque con uv queda explícito. No pude construir la imagen aquí (no hay Docker corriendo); sí comprobé que `uv sync --frozen --no-dev` con Python 3.12 instala todo.
 - **`DATABASE_URL` vacío** → el servidor usa `TEST_DATABASE_URL` (el Postgres local). Así `uv run uvicorn` funciona en la sesión sin más.
+- **Lector con salida estructurada** (`messages.parse` con un modelo Pydantic) en vez de la herramienta `submit_task`: el modelo rechaza `tool_choice` forzado. `docs/20-lector.md` corregido.
+- **Retell:** LLM `claude-5.5-haiku`, idioma `es-419`, voz en español elegida por `setup_retell.py` (`--list-voices` para cambiarla). Las funciones exigen firma de Retell **y** un secreto `?k=` (va en `query_params` de cada herramienta). El usuario de Telnyx viaja en `X-Telnyx-Username` por llamada (`custom_sip_headers`), porque la importación del número no tiene ese campo.
+- **Columna `people.included`**: guarda la casilla «Llamar» de la revisión aparte de los problemas de la fila. En revisión, incluidas sin problemas = `queued`, el resto = `excluded`.
+- **Resumen**: además de lo que pide `docs/31`, cuenta «no quieren llamadas», «con nota» y pendientes, para que siempre sume el total.
+- **Panel `sdk: 1`** (no 7 como decía `docs/30`): la referencia dice que storage, files, on, setTitle y notify existen desde la 1. `category: productivity`. Host del servidor puesto como `ronda-demo.up.railway.app` en `panel.json` y `panel/js/config.js`: si Railway da otro, se cambia en los dos.
+- **Panel, textos nuevos:** «Descartar encargo» en revisión, confirmación al detener, «{n} en espera» y título «Detenido». Anotados en `docs/31`.
+- **Panel, en vivo:** «listas» cuenta todo estado final menos buzón y no contestó (esos van en «sin contestar»). Se sigue sondeando después de detener mientras haya llamadas en curso.
 - **Columnas extra** respecto a `docs/11-datos.md`: `people.issues` (problemas de la fila, para la revisión), `people.requeued` (regresar a la cola una sola vez si Retell dice que no hay lugar) y `calls_log.task_id` (para borrar en cascada a los 7 días). Ya están en el documento.
 
 ## Falta de Bruno
@@ -28,7 +38,8 @@ Lo que solo Bruno puede dar. Se tacha cuando llega.
 
 - [ ] Entorno «Ronda» en claude.ai/code: **ya lo creé con la red**; faltan las **variables** (Settings del entorno «Ronda» › Environment variables). Esta sesión no pudo pedir llaves por el formulario seguro. Las variables se cargan al reiniciar la sesión o en una sesión nueva con el entorno «Ronda»
 - [ ] `DATABASE_URL` de Neon (solo en Railway)
-- [ ] Proyecto en Railway (rama `main`) y su host público
+- [ ] Proyecto en Railway (rama `main`, carpeta `server/`) y su host público. Ideal: en Settings › Networking › Generate Domain, pedir `ronda-demo.up.railway.app` (es el que ya trae el panel); si sale otro, decírmelo
+- [ ] Agregar ese host a la red del entorno «Ronda»
 - [ ] `RONDA_ANTHROPIC_API_KEY`
 - [ ] `RETELL_API_KEY` y saldo
 - [ ] Telnyx: usuario y contraseña SIP, número y México permitido

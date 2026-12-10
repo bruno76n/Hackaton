@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "ronda",
+  "name": "Ronda",
+  "version": "0.1.0",
+  "description": "Das tu lista y lo que necesitas. Un agente de voz les llama a todos y te regresa la lista resuelta.",
+  "author": "Bruno Ortiz",
+  "icon": "icon.svg",
+  "color": "#7c3aed",
+  "category": "productivity",
+  "permissions": ["notify"],
+  "network": ["ronda-demo.up.railway.app"],
+  "sdk": 1,
+  "contributes": {
+    "panel": { "entry": "index.html", "scope": "workspace", "size": { "width": 780, "height": 640 } }
+  }
+}

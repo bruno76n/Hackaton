@@ -35,6 +35,7 @@ Los códigos se cargan desde la variable `ACCESS_CODES` al arrancar
 | `access_code` | text FK | Quién lo creó |
 | `source` | text | `panel` o `mcp` |
 | `status` | text | Ver [flujo](03-flujo.md) |
+| `included` | boolean | La casilla «Llamar» de la revisión (lo que decidió quien revisa) |
 | `business_name` | text | «Consultorio de la Dra. Ana Ruiz» |
 | `request_text` | text | El encargo tal como lo escribió la persona |
 | `kind` | text | `confirm`, `reschedule`, `notify` u `other` |

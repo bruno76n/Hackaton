@@ -74,15 +74,20 @@ interfaz (se dice «la llamada», «Ronda»).
 - Botón: «Llamar a {n} personas»
 - Diálogo: «Se van a hacer {n} llamadas reales. ¿Seguimos?» · «Sí, llamar» ·
   «Todavía no»
+- Botón secundario: «Descartar encargo» → «¿Descartar este encargo? No se
+  hará ninguna llamada.» · «Sí, descartar» · «Volver»
 
 **En vivo**
 - Título: «Llamando»
 - Contadores: «{n} en llamada» · «{n} listas» · «{n} sin contestar»
-- Botón secundario: «Detener las que faltan»
+- Contador extra mientras hay cola: «{n} en espera»
+- Botón secundario: «Detener las que faltan» → «¿Detener las llamadas que
+  faltan? Las que están en curso terminan solas.» · «Sí, detener» · «Seguir
+  llamando»
 - Aviso de red: «Sin conexión, reintentando…»
 
 **Resultado**
-- Título: «Listo»
+- Título: «Listo» («Detenido» si se canceló)
 - La frase de resumen que manda el servidor.
 - Botones: «Guardar lista» · «Nuevo encargo»
 - Aviso de Deska: título «Ronda terminó», cuerpo: el resumen.

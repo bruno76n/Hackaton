@@ -31,10 +31,11 @@ antes del código propio). Requiere Deska 1.26.0 o posterior.
   "description": "Das tu lista y lo que necesitas. Un agente de voz les llama a todos y te regresa la lista resuelta.",
   "author": "Bruno Ortiz",
   "icon": "icon.svg",
-  "category": "other",
+  "color": "#7c3aed",
+  "category": "productivity",
   "permissions": ["notify"],
-  "network": ["<host exacto del servidor en Railway>"],
-  "sdk": 7,
+  "network": ["ronda-demo.up.railway.app"],
+  "sdk": 1,
   "contributes": {
     "panel": { "entry": "index.html", "scope": "workspace", "size": { "width": 780, "height": 640 } }
   }
@@ -43,11 +44,16 @@ antes del código propio). Requiere Deska 1.26.0 o posterior.
 
 - `id`: el primer envío lo reserva para la cuenta. Si `ronda` está tomado,
   usar `ronda-llamadas` y anotarlo.
-- `category`: usar una de las que acepte la referencia de `panel.json`.
+- `category`: `productivity` (la referencia acepta productivity, media, dev,
+  ambient u other).
 - `network`: el host exacto, sin `https://` ni rutas si así lo pide la
   referencia. Los subdominios no cuentan; solo HTTPS.
-- `sdk`: el mínimo que cubra lo que se usa (`storage`, `files`, `on`,
-  `notify`). Confirmar el número en la referencia.
+- `sdk`: `1`. Según la referencia, `storage`, `files`, `on`, `setTitle` y
+  `notify` existen desde la versión 1; 2 a 8 solo agregan embeds, Extras,
+  cuentas, agentes, archivos abiertos y sync, que este panel no usa
+  (corregido el 2026-12-10; antes decía 7).
+- El host del servidor vive en dos lugares que deben coincidir: `network`
+  de `panel.json` y `SERVER_URL` en `panel/js/config.js`.
 - Este panel **no** declara `agent`. Un panel con acciones para agentes no
   puede usar red; eso es otro panel (ver [panel para agentes](41-panel-agentes.md)).
 
@@ -74,6 +80,7 @@ antes del código propio). Requiere Deska 1.26.0 o posterior.
 panel/
 ├── panel.json  index.html  icon.svg
 ├── css/app.css            # usa var(--deska-*) para claro y oscuro
+├── js/config.js           # dirección del servidor (la misma que network)
 ├── js/texts.js            # todos los textos (ver diseño y textos)
 ├── js/api.js              # fetch con X-Access-Code, tiempo máximo 15 s, errores en español
 ├── js/store.js            # deska.storage: código, encargo abierto

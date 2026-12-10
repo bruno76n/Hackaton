@@ -77,6 +77,12 @@ El estado completo. Es lo que el panel sondea cada 2 segundos.
 }
 ```
 
+Campos además del ejemplo: `request_text`, `slot_minutes`, `file_name`,
+`callable_count` (en `review`, cuántas personas se van a llamar: es el número
+que pide `approve`; `null` en otros estados), en cada persona `phone_raw`,
+`note`, `included` (la casilla «Llamar»), `duration_s`, y en cada horario su
+`code` (`h1`, `h2`…, el que usa la llamada). Cada evento trae también `kind`.
+
 `events` trae solo los posteriores a `after_event`. `issues` lista
 problemas de la fila para la revisión (`invalid_phone`, `duplicate_phone`,
 `missing_name`, `not_allowed_in_safe_mode`).
