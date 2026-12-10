@@ -1,0 +1,22 @@
+# Llaves y configuración local: nunca se suben
+.env
+.env.*
+!.env.example
+server/.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Sistema y editores
+.DS_Store
+.idea/
+.vscode/
+
+# Archivos temporales del lector
+tmp/
+*.tmp
