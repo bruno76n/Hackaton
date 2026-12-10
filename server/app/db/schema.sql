@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS people (
     original_at   timestamptz,
     note          text NOT NULL DEFAULT '',
     status        text NOT NULL DEFAULT 'queued',
+    included      boolean NOT NULL DEFAULT true,
     issues        jsonb NOT NULL DEFAULT '[]'::jsonb,
     outcome_note  text NOT NULL DEFAULT '',
     new_slot_id   uuid REFERENCES slots(id) ON DELETE SET NULL,

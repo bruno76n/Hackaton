@@ -6,6 +6,7 @@ que deja listo scripts/cloud-start.sh). La app corre en el mismo loop de pytest.
 
 import os
 
+import psycopg
 import pytest
 from httpx import ASGITransport, AsyncClient
 
@@ -29,6 +30,11 @@ from app.main import app  # noqa: E402  (después de fijar el entorno)
 
 @pytest.fixture(scope="session")
 async def started_app():
+    # Base limpia en cada corrida: el esquema se vuelve a aplicar al arrancar la app.
+    async with await psycopg.AsyncConnection.connect(
+        os.environ["DATABASE_URL"], autocommit=True
+    ) as conn:
+        await conn.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public")
     async with app.router.lifespan_context(app):
         yield app
 

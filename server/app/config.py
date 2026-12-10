@@ -12,6 +12,8 @@ from pathlib import Path
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app.core import phones
+
 _ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
 LOCAL_TEST_DATABASE_URL = "postgresql://postgres:postgres@localhost:5432/ronda_test"
 
@@ -90,8 +92,9 @@ class Settings(BaseSettings):
 
     @property
     def safe_numbers(self) -> set[str]:
-        """Números permitidos en modo seguro (E.164)."""
-        return _split_csv(self.test_phone_numbers) | _split_csv(self.allowed_demo_numbers)
+        """Números permitidos en modo seguro, normalizados a E.164."""
+        raw = _split_csv(self.test_phone_numbers) | _split_csv(self.allowed_demo_numbers)
+        return {e164 for e164 in map(phones.normalize, raw) if e164}
 
     def parsed_access_codes(self) -> list[tuple[str, str]]:
         """`ACCESS_CODES="bruno:CODIGO1,jueces:CODIGO2"` → [(etiqueta, código)]."""
