@@ -1,0 +1,370 @@
+{
+  "schema": 1,
+  "id": "ronda-agentes",
+  "name": "Ronda para agentes",
+  "version": "0.1.0",
+  "description": "Tu agente pone aquí la lista de Ronda para que la apruebes y la va llenando con lo que contestó cada persona.",
+  "author": "Bruno Ortiz",
+  "icon": "icon.svg",
+  "color": "#7c3aed",
+  "category": "productivity",
+  "permissions": [
+    "agent"
+  ],
+  "sdk": 8,
+  "contributes": {
+    "panel": {
+      "entry": "index.html",
+      "scope": "workspace",
+      "size": {
+        "width": 720,
+        "height": 620
+      }
+    }
+  },
+  "agent": {
+    "summary": "Tus agentes ponen aquí una lista de llamadas de Ronda para que la apruebes, leen tu aprobación y la llenan con lo que contestó cada persona.",
+    "actions": [
+      {
+        "name": "show_task",
+        "kind": "write",
+        "description": "Muestra en el tablero una lista de llamadas de Ronda por aprobar: el encargo, las personas y los horarios para ofrecer. La persona puede quitar gente y aprobar ahí. Reemplaza lo que había; lo anterior se recupera con Deshacer en el tablero.",
+        "input": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "type": "string",
+              "maxLength": 36
+            },
+            "business_name": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "goal_summary": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "people": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "position": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "phone_display": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "original_label": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "issue": {
+                    "type": "string",
+                    "maxLength": 24,
+                    "enum": [
+                      "missing_name",
+                      "invalid_phone",
+                      "duplicate_phone",
+                      "do_not_call",
+                      "not_allowed_in_safe_mode"
+                    ]
+                  }
+                },
+                "required": [
+                  "position",
+                  "name",
+                  "phone_display"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "slots": {
+              "type": "array",
+              "maxItems": 40,
+              "items": {
+                "type": "string",
+                "maxLength": 80
+              }
+            }
+          },
+          "required": [
+            "task_id",
+            "people"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "read_approval",
+        "kind": "read",
+        "description": "Lee si la persona aprobó en el tablero la lista que se mostró con show_task: el id del encargo, si la aprobó, cuántas personas quedaron para llamar y las posiciones que quitó.",
+        "input": {
+          "type": "object",
+          "properties": {}
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "type": "string",
+              "maxLength": 36
+            },
+            "approved": {
+              "type": "boolean"
+            },
+            "approved_count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 20
+            },
+            "excluded_positions": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20
+              }
+            }
+          },
+          "required": [
+            "task_id",
+            "approved",
+            "approved_count",
+            "excluded_positions"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "update_rows",
+        "kind": "write",
+        "description": "Actualiza en el tablero el encargo que muestra: el estado y el detalle de cada persona (por posición), el estado del encargo, la línea de resumen y los avisos más recientes. Si el id no es el del tablero, no cambia nada.",
+        "input": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "type": "string",
+              "maxLength": 36
+            },
+            "task_status": {
+              "type": "string",
+              "maxLength": 10,
+              "enum": [
+                "calling",
+                "done",
+                "cancelled"
+              ]
+            },
+            "rows": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "position": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20
+                  },
+                  "status": {
+                    "type": "string",
+                    "maxLength": 12,
+                    "enum": [
+                      "excluded",
+                      "queued",
+                      "calling",
+                      "confirmed",
+                      "rescheduled",
+                      "cancelled",
+                      "notified",
+                      "no_slot",
+                      "wrong_person",
+                      "do_not_call",
+                      "other",
+                      "voicemail",
+                      "no_answer",
+                      "failed"
+                    ]
+                  },
+                  "detail": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "position",
+                  "status"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "summary_line": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "events": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "string",
+                "maxLength": 300
+              }
+            }
+          },
+          "required": [
+            "task_id",
+            "rows"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "read_task",
+        "kind": "read",
+        "description": "Lee lo que muestra el tablero: el encargo, en qué etapa va, si se aprobó, cada persona con su estado y detalle, la línea de resumen y los avisos.",
+        "input": {
+          "type": "object",
+          "properties": {}
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "type": "string",
+              "maxLength": 36
+            },
+            "business_name": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "goal_summary": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "stage": {
+              "type": "string",
+              "maxLength": 9,
+              "enum": [
+                "empty",
+                "review",
+                "approved",
+                "calling",
+                "done",
+                "cancelled"
+              ]
+            },
+            "approved": {
+              "type": "boolean"
+            },
+            "excluded_positions": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20
+              }
+            },
+            "people": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "position": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 20
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "phone_display": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "status": {
+                    "type": "string",
+                    "maxLength": 12,
+                    "enum": [
+                      "excluded",
+                      "queued",
+                      "calling",
+                      "confirmed",
+                      "rescheduled",
+                      "cancelled",
+                      "notified",
+                      "no_slot",
+                      "wrong_person",
+                      "do_not_call",
+                      "other",
+                      "voicemail",
+                      "no_answer",
+                      "failed"
+                    ]
+                  },
+                  "detail": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "position",
+                  "name",
+                  "phone_display",
+                  "status",
+                  "detail"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "summary_line": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "events": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "string",
+                "maxLength": 300
+              }
+            }
+          },
+          "required": [
+            "task_id",
+            "business_name",
+            "goal_summary",
+            "stage",
+            "approved",
+            "excluded_positions",
+            "people",
+            "summary_line",
+            "events"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "clear_task",
+        "kind": "write",
+        "description": "Vacía el tablero. La persona puede recuperar lo que había con Deshacer en el tablero.",
+        "input": {
+          "type": "object",
+          "properties": {}
+        }
+      }
+    ]
+  }
+}
