@@ -47,4 +47,6 @@ el agente lanza solo a las aprobadas y llena el tablero hasta el resumen;
 sin permiso de agente, con el MCP apagado y en página oculta no truena.
 Siguiente, con Deska y las llaves: cargar los dos paneles, «Probar una
 acción», el recorrido con Claude Code y 2 números de prueba, y enviar los
-dos a revisión.
+dos a revisión. Ya listos para ese momento: `scripts/probar-servidor.sh`
+(revisar Railway sin llamar), `scripts/foto-agenda.mjs` (la foto del video
+con los números del demo) y el guion en `docs/80-entrega-y-video.md`.
