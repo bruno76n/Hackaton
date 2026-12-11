@@ -17,6 +17,12 @@
   error), por si la foto falla. **Antes de usarla**, cambia los teléfonos
   `33 0000 000X` por los de `ALLOWED_DEMO_NUMBERS`; si no, el modo seguro no
   los deja llamar.
+- **Foto para el video:** con los teléfonos ya cambiados en
+  `agenda-video.csv`, `node scripts/foto-agenda.mjs
+  referencias/ejemplos/agenda-video.csv agenda-video.png` hace la hoja de
+  libreta con esos números (en la nube; necesita Playwright y red a Google
+  Fonts). Es la foto que se suelta en el panel. No la subas al repositorio
+  si trae números reales.
 - **Los números son de ejemplo.** En modo seguro no se llaman; para probar
   llamadas reales se cambian por números de `TEST_PHONE_NUMBERS`.
 
