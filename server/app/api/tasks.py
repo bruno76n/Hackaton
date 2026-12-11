@@ -10,7 +10,6 @@ import io
 from datetime import datetime, timedelta
 from typing import Annotated
 from uuid import UUID
-from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, BackgroundTasks, File, Form, Query, Request, UploadFile
 from fastapi.responses import Response
@@ -19,10 +18,11 @@ from pydantic import BaseModel, Field
 from app import dispatcher, reading
 from app.api.access import CallerDep
 from app.api.errors import ApiError
-from app.core import messages, phones, slots
+from app.core import messages, slots
 from app.core.review import PersonInput
 from app.db import repo
 from app.reader.files import ALLOWED_EXTENSIONS, extension
+from app.task_view import task_view
 
 router = APIRouter(prefix="/v1/tasks")
 
@@ -112,70 +112,6 @@ async def get_task(
     return await task_view(task, after_event, _settings(request).business_tz)
 
 
-async def task_view(task: dict, after_event: int, tz: str) -> dict:
-    now = datetime.now(ZoneInfo("UTC"))
-    people = await repo.get_people(task["id"])
-    slot_rows = await repo.get_slots(task["id"])
-    events = await repo.get_events(task["id"], after_event)
-    counts = await repo.count_people_by_status(task["id"])
-    slot_labels = {s["id"]: slots.moment_label(s["starts_at"], tz, now) for s in slot_rows}
-    callable_count = counts.get("queued", 0) if task["status"] == "review" else None
-    return {
-        "id": str(task["id"]),
-        "status": task["status"],
-        "business_name": task["business_name"],
-        "request_text": task["request_text"],
-        "kind": task["kind"],
-        "goal_summary": task["goal_summary"],
-        "agent_instructions": task["agent_instructions"],
-        "slot_minutes": task["slot_minutes"],
-        "read_notes": task["read_notes"],
-        "file_name": task["file_name"],
-        "callable_count": callable_count,
-        "people": [_person_view(p, slot_labels, tz, now) for p in people],
-        "slots": [
-            {
-                "id": str(s["id"]),
-                "code": s["code"],
-                "starts_at": s["starts_at"].isoformat(),
-                "label": slot_labels[s["id"]],
-                "status": s["status"],
-            }
-            for s in slot_rows
-        ],
-        "counts": {"total": sum(n for st, n in counts.items() if st != "excluded"), **counts},
-        "summary_line": messages.summary_line(counts),
-        "events": [
-            {"id": e["id"], "kind": e["kind"], "text": e["text"], "at": e["created_at"].isoformat()}
-            for e in events
-        ],
-        "next_cursor": events[-1]["id"] if events else after_event,
-    }
-
-
-def _person_view(p: dict, slot_labels: dict, tz: str, now: datetime) -> dict:
-    original = p["original_at"]
-    return {
-        "id": str(p["id"]),
-        "position": p["position"],
-        "name": p["name"],
-        "phone_raw": p["phone_raw"],
-        "phone_e164": p["phone_e164"],
-        "phone_display": phones.display(p["phone_e164"]) if p["phone_e164"] else p["phone_raw"],
-        "original_at": original.isoformat() if original else None,
-        "original_label": slots.moment_label(original, tz, now) if original else "",
-        "note": p["note"],
-        "included": p["included"],
-        "status": p["status"],
-        "status_label": messages.STATUS_LABELS[p["status"]],
-        "new_slot_label": slot_labels.get(p["new_slot_id"], ""),
-        "outcome_note": p["outcome_note"],
-        "summary": p["summary"] or "",
-        "duration_s": p["duration_s"],
-        "issues": p["issues"],
-    }
-
-
 # ---------- Editar (solo en revisión) ----------
 
 
@@ -211,8 +147,11 @@ async def put_people(
     task = await _own_task(task_id, caller)
     if len(body) > settings.max_people_per_task:
         raise ApiError("validation", messages.LIMIT_PEOPLE.format(max=settings.max_people_per_task))
-    inputs = [PersonInput(p.name, p.phone, _aware(p.original_at, settings), p.note, p.include)
-              for p in body]  # fmt: skip
+    tz = settings.business_tz
+    inputs = [
+        PersonInput(p.name, p.phone, slots.in_zone(p.original_at, tz), p.note, p.include)
+        for p in body
+    ]
     reviewed = await reading.review(inputs, settings)
     try:
         await repo.replace_people(task_id, reviewed, [p.id for p in body])
@@ -233,14 +172,14 @@ async def put_slots(
 ) -> dict:
     settings = _settings(request)
     task = await _own_task(task_id, caller)
-    minutes = task["slot_minutes"]
+    minutes, tz = task["slot_minutes"], settings.business_tz
     ranges = []
     for item in body:
         if item.starts_at:
-            start = _aware(item.starts_at, settings)
+            start = slots.in_zone(item.starts_at, tz)
             ranges.append((start, start + timedelta(minutes=minutes)))
         elif item.from_ and item.to:
-            ranges.append((_aware(item.from_, settings), _aware(item.to, settings)))
+            ranges.append((slots.in_zone(item.from_, tz), slots.in_zone(item.to, tz)))
         else:
             raise ApiError("validation", "Cada horario necesita una hora de inicio.")
     expanded, truncated = slots.expand_ranges(ranges, minutes, settings.max_slots_per_task)
@@ -251,13 +190,6 @@ async def put_slots(
     except repo.NotEditable as exc:
         raise ApiError("invalid_state") from exc
     return await task_view(task, 0, settings.business_tz)
-
-
-def _aware(moment: datetime | None, settings) -> datetime | None:
-    """Una hora sin zona se toma en la zona del negocio."""
-    if moment is not None and moment.tzinfo is None:
-        return moment.replace(tzinfo=ZoneInfo(settings.business_tz))
-    return moment
 
 
 # ---------- Aprobar y cancelar ----------

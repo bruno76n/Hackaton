@@ -13,7 +13,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app import dispatcher
+from app import dispatcher, mcp_server
 from app.api import retell_functions, retell_webhook, tasks
 from app.api.access import CallerDep
 from app.api.errors import install_error_handlers
@@ -56,7 +56,8 @@ async def lifespan(app: FastAPI):
     app.state.reader = build_reader(settings)
     app.state.voice = build_voice(settings)
     sweeper = asyncio.create_task(dispatcher.sweep_forever(settings, lambda: app.state.voice))
-    yield
+    async with mcp.session_manager.run():  # el MCP montado no corre su propio arranque
+        yield
     sweeper.cancel()
     with contextlib.suppress(asyncio.CancelledError):
         await sweeper
@@ -97,3 +98,9 @@ async def me(caller: CallerDep) -> dict:
         "calling_hours": settings.calling_hours.replace("-", "–"),
         "safe_mode": settings.demo_safe_mode,
     }
+
+
+# MCP para agentes (docs/40-mcp.md). Va al final porque se monta en "/": recibe lo
+# que no atendieron las rutas de arriba y solo sirve `/mcp`.
+mcp = mcp_server.build_mcp(lambda: app.state)
+app.mount("/", mcp_server.http_app(mcp, get_settings().public_base_url))

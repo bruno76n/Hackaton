@@ -4,6 +4,7 @@ Las pruebas nunca tocan Neon: usan TEST_DATABASE_URL (por omisión el Postgres l
 que deja listo scripts/cloud-start.sh). La app corre en el mismo loop de pytest.
 """
 
+import asyncio
 import os
 
 import psycopg
@@ -36,10 +37,21 @@ async def started_app():
         os.environ["DATABASE_URL"], autocommit=True
     ) as conn:
         await conn.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public")
-    async with app.router.lifespan_context(app):
-        app.state.reader = FakeReader()
-        app.state.voice = FakeVoice()
-        yield app
+    # El arranque corre en su propia tarea: el MCP exige abrirlo y cerrarlo en la misma.
+    ready, stop = asyncio.Event(), asyncio.Event()
+
+    async def run() -> None:
+        async with app.router.lifespan_context(app):
+            ready.set()
+            await stop.wait()
+
+    task = asyncio.create_task(run())
+    await ready.wait()
+    app.state.reader = FakeReader()
+    app.state.voice = FakeVoice()
+    yield app
+    stop.set()
+    await task
 
 
 @pytest.fixture

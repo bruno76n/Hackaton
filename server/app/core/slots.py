@@ -25,6 +25,13 @@ _NUMBER_WORDS = {
 # ---------- Expandir rangos ----------
 
 
+def in_zone(moment: datetime | None, tz: str) -> datetime | None:
+    """Una hora sin zona se toma en la zona del negocio; con zona, se deja igual."""
+    if moment is not None and moment.tzinfo is None:
+        return moment.replace(tzinfo=ZoneInfo(tz))
+    return moment
+
+
 def expand_ranges(
     ranges: Iterable[tuple[datetime, datetime]], minutes: int, max_slots: int
 ) -> tuple[list[tuple[datetime, datetime]], bool]:
