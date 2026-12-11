@@ -95,6 +95,14 @@ uv run python -m app.voice.setup_retell --import-number   # importar el número 
 uv run python -m app.voice.setup_retell --test-call +52...  # una llamada a un número de prueba
 ```
 
+Para revisar un servidor ya desplegado sin llamar a nadie (salud, código,
+CORS del panel, MCP y que el host coincida con `panel.json` y
+`panel/js/config.js`):
+
+```bash
+bash scripts/probar-servidor.sh https://ronda-demo.up.railway.app <código>
+```
+
 ## Lo que pone Bruno
 
 Code no crea cuentas ni toca el tablero de ningún servicio. Bruno pone:
