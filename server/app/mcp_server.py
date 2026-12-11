@@ -205,6 +205,7 @@ def build_mcp(get_state: Callable[[], Any]) -> MCPServer:
                 {
                     k: p[k]
                     for k in (
+                        "position",
                         "name",
                         "phone_display",
                         "status",

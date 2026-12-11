@@ -94,6 +94,7 @@ async def test_ronda_completa_por_mcp(started_app):
     )
     first = r.structured_content
     assert first["events"] and first["status"] == "calling"
+    assert [p["position"] for p in first["people"]] == [1, 2, 3]
 
     await _ended(started_app, calls[0]["call_id"], "voicemail_reached")
     await _ended(started_app, calls[1]["call_id"], "dial_no_answer")
