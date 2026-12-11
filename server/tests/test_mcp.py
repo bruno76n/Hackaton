@@ -1,8 +1,9 @@
 """El MCP por HTTP de verdad, con el cliente oficial del SDK y lector y voz falsos.
 
 Cubre lo que se puede romper: la puerta de acceso, que cada encargo sea del código
-que lo creó, que `start_calls` exija el conteo exacto y la ronda completa siguiendo
-el avance con `wait_for_updates`.
+que lo creó, que `start_calls` exija el conteo exacto, que `exclude_people` deje
+fuera solo a quien se quitó y la ronda completa siguiendo el avance con
+`wait_for_updates`.
 """
 
 import httpx2
@@ -52,7 +53,10 @@ async def test_puerta_de_acceso(started_app):
         assert r.status_code == 404 and r.json()["error"]["code"] == "not_found"
     async with _mcp(started_app, OTHER_CODE) as client:
         names = {t.name for t in (await client.list_tools()).tools}
-    assert names == {"create_task", "get_task", "start_calls", "wait_for_updates", "cancel_task"}
+    assert names == {
+        "create_task", "get_task", "exclude_people", "start_calls", "wait_for_updates",
+        "cancel_task",
+    }  # fmt: skip
 
 
 async def test_ronda_completa_por_mcp(started_app):
@@ -114,3 +118,39 @@ async def test_cancelar_por_mcp(started_app):
     assert r.structured_content["status"] == "cancelled"
     r = await _call(started_app, OTHER_CODE, "cancel_task", {"task_id": task["id"]})
     assert r.is_error
+
+
+async def test_quitar_personas_antes_de_llamar(started_app):
+    r = await _call(started_app, OTHER_CODE, "create_task", {
+        "business_name": "Consultorio Ruiz", "request_text": "Confírmales la cita de mañana.",
+        "people": PEOPLE,
+    })  # fmt: skip
+    task_id = r.structured_content["id"]
+
+    r = await _call(
+        started_app, OTHER_CODE, "exclude_people", {"task_id": task_id, "positions": [2]}
+    )
+    task = r.structured_content
+    assert task["callable_count"] == 1
+    assert [p["included"] for p in task["people"]] == [True, False, True]
+    assert task["people"][2]["issues"] == ["invalid_phone"]  # la revisión se vuelve a hacer
+
+    r = await _call(
+        started_app, OTHER_CODE, "exclude_people", {"task_id": task_id, "positions": []}
+    )
+    assert r.structured_content["callable_count"] == 2
+
+    await _call(started_app, OTHER_CODE, "exclude_people", {"task_id": task_id, "positions": [2]})
+    before = len(started_app.state.voice.started)
+    r = await _call(
+        started_app, OTHER_CODE, "start_calls", {"task_id": task_id, "confirm_count": 1}
+    )
+    assert not r.is_error
+    assert [c["to"] for c in started_app.state.voice.started[before:]] == [TEST_PHONE]
+
+    # Ya llamando, la lista no se cambia.
+    r = await _call(
+        started_app, OTHER_CODE, "exclude_people", {"task_id": task_id, "positions": []}
+    )
+    assert r.is_error
+    await _call(started_app, OTHER_CODE, "cancel_task", {"task_id": task_id})

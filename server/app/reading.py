@@ -158,6 +158,13 @@ async def create_from_list(
     return task_id
 
 
+async def edit_people(
+    task_id: UUID, people: list[PersonInput], ids: list[UUID | None], settings: Settings
+) -> None:
+    """Revisa y guarda la lista editada (solo en `review`; si no, `repo.NotEditable`)."""
+    await repo.replace_people(task_id, await review(people, settings), ids)
+
+
 async def review(people: list[PersonInput], settings: Settings):
     """Revisa la lista con el modo seguro y la lista de «no llamar» de la base."""
     numbers = [e164 for e164 in (normalize(p.phone) for p in people) if e164]

@@ -27,6 +27,7 @@ from app import dispatcher, reading
 from app.api.errors import error_response
 from app.core import messages
 from app.core.models import ReadPerson
+from app.core.review import PersonInput
 from app.db import repo
 from app.task_view import task_view
 
@@ -123,6 +124,38 @@ def build_mcp(get_state: Callable[[], Any]) -> MCPServer:
         """Get the full state of a task: people, slots, counts, summary and events."""
         task = await own_task(ctx, task_id)
         return await task_view(task, max(after_event, 0), get_state().settings.business_tz)
+
+    @mcp.tool(
+        annotations=ToolAnnotations(
+            destructive_hint=False, idempotent_hint=True, open_world_hint=False
+        )
+    )
+    async def exclude_people(
+        task_id: str,
+        positions: Annotated[
+            list[Annotated[int, Field(ge=1, le=100)]],
+            Field(max_length=100, description="People's position numbers; [] includes everyone."),
+        ],
+        ctx: Context,
+    ) -> dict[str, Any]:
+        """Leave these people (by position) out of the calls; everyone else is included.
+
+        Only while the task is in review. Returns the task with the new callable_count.
+        """
+        state = get_state()
+        task = await own_task(ctx, task_id)
+        left_out = set(positions)
+        people = await repo.get_people(task["id"])
+        inputs = [
+            PersonInput(p["name"], p["phone_raw"], p["original_at"], p["note"],
+                        p["position"] not in left_out)
+            for p in people
+        ]  # fmt: skip
+        try:
+            await reading.edit_people(task["id"], inputs, [p["id"] for p in people], state.settings)
+        except repo.NotEditable as exc:
+            raise ToolError(messages.ERRORS["invalid_state"]) from exc
+        return await task_view(task, 0, state.settings.business_tz)
 
     @mcp.tool(annotations=ToolAnnotations(destructive_hint=True, open_world_hint=True))
     async def start_calls(

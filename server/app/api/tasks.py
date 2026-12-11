@@ -152,9 +152,8 @@ async def put_people(
         PersonInput(p.name, p.phone, slots.in_zone(p.original_at, tz), p.note, p.include)
         for p in body
     ]
-    reviewed = await reading.review(inputs, settings)
     try:
-        await repo.replace_people(task_id, reviewed, [p.id for p in body])
+        await reading.edit_people(task_id, inputs, [p.id for p in body], settings)
     except repo.NotEditable as exc:
         raise ApiError("invalid_state") from exc
     return await task_view(task, 0, settings.business_tz)
