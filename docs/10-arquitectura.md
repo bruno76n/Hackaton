@@ -85,7 +85,7 @@ ronda/
 │   │   └── mcp_server.py         # MCP en /mcp (F5) y su puerta de acceso
 │   └── tests/
 ├── panel/                        # panel «Ronda» para Deska (F3); detalle en 30-panel-deska.md
-└── panel-agents/                 # F6, opcional
+└── panel-agents/                 # panel «Ronda para agentes» (F6), sin red; detalle en 41-panel-agentes.md
 ```
 
 ## Capas del servidor

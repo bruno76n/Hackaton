@@ -16,6 +16,7 @@ Una línea por parte terminada: fecha · fase · qué se hizo · commit.
 - 2026-12-10 · F3 · Panel `panel/` completo (acceso, nuevo, leyendo, revisar, en vivo, resultado, sondeo, recuperación al recargar, CSV con `deska.files.save`, aviso al terminar). Probado en Chromium con un SDK falso contra el servidor con voz simulada: de punta a punta, recarga a mitad de ronda, claro y oscuro. Falta cargarlo en Deska (Bruno).
 - 2026-12-10 · F4 · Errores revisados en el panel con el simulador (archivo ilegible, sin texto, código inválido, sin conexión y su aviso que se quita al volver; fuera de horario y topes muestran el mensaje del servidor). README, `agenda-video.csv` limpia y 4 capturas en `panel/screenshots/` (borrador hecho con el simulador, 1560×1280). ruff y pytest en verde (83). El ensayo general con llamadas reales espera llaves y números.
 - 2026-12-11 · F5 · Servidor MCP en `/mcp` (SDK oficial v2): `create_task`, `get_task`, `start_calls`, `wait_for_updates`, `cancel_task`, con la misma lógica que `/v1/` (vista y creación extraídas a `task_view.py` y `reading.create_from_list`). 3 pruebas por HTTP con el cliente oficial; 86 en verde. Demostrado con el simulador en modo legado y moderno: un agente crea, muestra, lanza y sigue la ronda, y el panel la ve en «Encargos recientes» y en vivo. Falta repetirlo con Claude Code y números reales.
+- 2026-12-11 · F6 · Panel `panel-agents/` («Ronda para agentes», id `ronda-agentes`, permiso `agent`, `sdk` 8, sin red): `show_task`, `read_approval`, `update_rows`, `read_task`, `clear_task`; tablero en `deska.storage` con deshacer; aprobación en el lienzo con oferta para «Enviar a la tarea»; `COMO-USAR.md` y 4 capturas. En el MCP, `exclude_people` y `position` en `wait_for_updates` (87 pruebas). Probado con el simulador y un Deska falso que valida entradas y respuestas contra los esquemas: recorrido completo en claro y oscuro, sin permiso, MCP apagado y página oculta, sin errores. Falta cargarlo en Deska.
 
 ## Decisiones por revisar
 
@@ -37,6 +38,11 @@ Lo que Code decidió sin Bruno: qué opciones vio, cuál eligió y por qué.
 - **MCP, `create_task`** acepta además `kind`, `goal_summary`, `agent_instructions` y `slot_minutes` opcionales: si el agente los manda (con `free_ranges`, aunque sea vacío) no se llama a Claude; si faltan y no hay llave de Anthropic, la herramienta lo dice.
 - **MCP y `PUBLIC_BASE_URL`**: el SDK solo acepta peticiones cuyo `Host` esté en su lista; la armo con `PUBLIC_BASE_URL` + localhost. Si en Railway falta o no coincide con el dominio, el MCP responde 421.
 - **Columnas extra** respecto a `docs/11-datos.md`: `people.issues` (problemas de la fila, para la revisión), `people.requeued` (regresar a la cola una sola vez si Retell dice que no hay lugar) y `calls_log.task_id` (para borrar en cascada a los 7 días). Ya están en el documento.
+- **MCP, `exclude_people`** (nueva, no estaba en `docs/40`): sin ella el agente no podía dejar fuera a quien la persona quitó en el tablero. Hace lo mismo que destildar en «Revisar» (la lógica compartida quedó en `reading.edit_people`). `wait_for_updates` ahora regresa `position` para que el agente sepa qué fila del tablero actualizar.
+- **Panel para agentes, esquemas:** `issue` es un solo código (el primero), no una lista, porque una lista dentro de cada persona pasaría de los 4 niveles que permite Deska. `update_rows` recibe el código de estado (`enum`) y el panel pone la etiqueta en español: así el esquema es más estrecho para la revisión.
+- **Panel para agentes, descripciones en español** (resumen y acciones): la persona las lee al instalar. Las del MCP del servidor siguen en inglés.
+- **Panel para agentes, aprobación:** además de guardarla para `read_approval`, se ofrece con `deska.agent.offer` («Enviar a la tarea»), porque algunos agentes leen el panel hasta el turno siguiente. «Cambiar la lista» retira la aprobación mientras no hayan empezado las llamadas.
+- **Panel para agentes, `contributes.panel.size`** 720×620 (el de Ronda es 780×640) y el mismo ícono que Ronda.
 
 ## Falta de Bruno
 
@@ -52,7 +58,7 @@ Lo que solo Bruno puede dar. Se tacha cuando llega.
 - [ ] `TEST_PHONE_NUMBERS` y `ALLOWED_DEMO_NUMBERS`
 - [ ] `ACCESS_CODES`
 - [ ] `PUBLIC_BASE_URL` en Railway igual al dominio público (lo usan Retell y el MCP)
-- [ ] Deska instalado para cargar el panel
+- [ ] Deska instalado para cargar los paneles (2.9.0 o posterior para «Ronda para agentes»)
 
 ## Llamadas reales hechas
 

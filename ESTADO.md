@@ -2,7 +2,7 @@
 
 > Lo actualiza Claude Code al cerrar cada fase. Es lo primero que se lee.
 
-**Fase en curso:** detenida tras F5: esperando llaves, Railway y Deska de Bruno para las llamadas reales. F6 no se empieza sin Bruno.
+**Fase en curso:** detenida tras F6: esperando llaves, Railway y Deska de Bruno para las llamadas reales y para cargar y enviar los dos paneles.
 **Entrega del hackathon:** viernes 11 de diciembre de 2026, en la noche.
 
 ## Fases
@@ -15,7 +15,7 @@
 | F3 | Panel de Deska «Ronda» | Construida y probada en simulador; falta cargarla en Deska |
 | F4 | Pulido del demo y envío del panel a revisión | Todo lo que no depende de llaves, hecho; falta el ensayo con llamadas reales y el envío (Bruno) |
 | F5 | Servidor MCP propio | Construida y probada con el simulador; falta probarla con Claude Code y números reales |
-| F6 | Panel para agentes de Deska (solo si Bruno lo dice) | En espera |
+| F6 | Panel para agentes de Deska | Construida y probada con el simulador y un Deska falso; falta cargarla en Deska, probarla con Claude Code y enviarla a revisión |
 
 ## Falta de Bruno
 
@@ -33,12 +33,18 @@ Lo que Code no puede hacer solo. Detalle de cada punto en
 - [ ] `TEST_PHONE_NUMBERS`: sus números para las pruebas
 - [ ] `ACCESS_CODES`: códigos para el demo y los jueces
 - [ ] `PUBLIC_BASE_URL` en Railway igual al dominio público (lo usan Retell y el MCP)
-- [ ] Deska 1.26.0 o posterior instalado en la Mac
+- [ ] Deska 1.26.0 o posterior instalado en la Mac (2.9.0 o posterior para el panel para agentes)
+- [ ] Cargar `panel/` y `panel-agents/` en Deska, probarlos y enviarlos a revisión
 
 ## Último cierre
 
-2026-12-11 · F5: servidor MCP en `/mcp` con las cinco herramientas, la misma
-lógica que `/v1/` y 86 pruebas en verde. Demostrado con el simulador (un
-agente crea, lanza y sigue la ronda; el panel la ve en vivo). Siguiente, con
-las llaves: Railway, `setup_retell`, llamada de prueba, ensayo general, y
-repetir F5 con `claude mcp add` y 2 números de prueba.
+2026-12-11 · F6: panel «Ronda para agentes» (`panel-agents/`, sin red, cinco
+acciones) y en el MCP la herramienta `exclude_people` (y `position` en
+`wait_for_updates`). 87 pruebas en verde. Demostrado con el simulador y un
+Deska falso que revisa entradas y respuestas con los esquemas: el agente
+crea la ronda, la muestra, la persona quita a una y aprueba en el tablero,
+el agente lanza solo a las aprobadas y llena el tablero hasta el resumen;
+sin permiso de agente, con el MCP apagado y en página oculta no truena.
+Siguiente, con Deska y las llaves: cargar los dos paneles, «Probar una
+acción», el recorrido con Claude Code y 2 números de prueba, y enviar los
+dos a revisión.

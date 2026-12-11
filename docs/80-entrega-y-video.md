@@ -64,3 +64,15 @@ En español, corto:
 
 Esto lo hace Bruno desde su Deska (Code prepara todo y deja los pasos en
 el reporte de F4).
+
+## Envío del panel para agentes (F6)
+
+Igual que el anterior, con la carpeta `panel-agents/` (id `ronda-agentes`).
+Diferencias: no tiene red; pide el permiso `agent` y necesita un Deska con
+SDK 8 (escritorio 2.9.0 o posterior) por el `agent.summary`; **una persona
+de Deska lo revisa siempre**, y lee el resumen y la descripción de cada
+acción. En «Qué cambió» conviene decir que es el tablero de Ronda para
+agentes, que no se conecta a nada y que solo guarda el tablero en el
+almacenamiento del panel. Antes de enviarlo, cada acción se prueba con
+«Probar una acción» con el panel abierto y cerrado (ver
+[panel para agentes](41-panel-agentes.md)).

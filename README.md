@@ -38,8 +38,20 @@ claude mcp add --transport http ronda https://ronda-demo.up.railway.app/mcp \
 
 Luego pídele, por ejemplo: «Crea una ronda para el Consultorio Ruiz con estas
 2 personas y confírmales la cita de mañana». Herramientas: `create_task`,
-`get_task`, `start_calls` (siempre después de que confirmes), `wait_for_updates`
-y `cancel_task`. Detalle en [docs/40-mcp.md](docs/40-mcp.md).
+`get_task`, `exclude_people`, `start_calls` (siempre después de que confirmes),
+`wait_for_updates` y `cancel_task`. Detalle en [docs/40-mcp.md](docs/40-mcp.md).
+
+### El tablero «Ronda para agentes»
+
+Un segundo panel, en `panel-agents/`, sin red: un tablero en el lienzo que
+llena tu agente. El agente crea la ronda con el MCP y la muestra ahí; tú
+quitas a quien no quieras llamar y apruebas en el tablero; el agente lanza
+las llamadas y el tablero se va llenando hasta el resumen. Se carga igual que
+el otro (carpeta `panel-agents/`) y a tu agente le das
+[panel-agents/COMO-USAR.md](panel-agents/COMO-USAR.md). Detalle en
+[docs/41-panel-agentes.md](docs/41-panel-agentes.md).
+
+![Ronda para agentes, por aprobar](panel-agents/screenshots/1.png)
 
 ## Cómo funciona por dentro
 

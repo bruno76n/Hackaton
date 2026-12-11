@@ -1,6 +1,6 @@
 # F6: Panel para agentes (opcional)
 
-> **Estado:** En espera. **Solo si Bruno lo dice.**
+> **Estado:** Construida y probada con el simulador; falta probarla en Deska y enviarla (Bruno).
 > **Antes de empezar:** lee [forma de trabajo](../docs/70-forma-de-trabajo.md).
 > Índice: [plan](PLAN.md).
 
