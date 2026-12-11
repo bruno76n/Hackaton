@@ -27,6 +27,30 @@
 8. Si se hicieron F5 y F6: un agente de Deska usando las acciones de Ronda
    (vale 3 puntos más).
 
+## Guion (unos 3 minutos)
+
+**Antes de grabar:**
+- `scripts/probar-servidor.sh` en verde contra Railway, y una llamada de
+  prueba hecha ese mismo día.
+- La foto: `agenda-video.csv` con los números de `ALLOWED_DEMO_NUMBERS` y
+  `node scripts/foto-agenda.mjs` (ver `referencias/ejemplos/LEEME.md`), o una
+  foto real de libreta con esos números.
+- Quien va a contestar sabe su papel: una persona confirma, otra pide la
+  tarde y acepta el horario que le ofrecen, otra no contesta.
+- Deska con el lienzo limpio, el panel «Ronda» abierto y el código ya
+  escrito; «Ronda para agentes» instalado y una tarea de Claude Code con el
+  MCP conectado. Notificaciones del sistema apagadas.
+
+| Tiempo | En pantalla | Qué se dice |
+|---|---|---|
+| 0:00–0:15 | El lienzo de Deska con el panel «Ronda» | «La doctora amaneció enferma y tiene cinco pacientes hoy. Alguien tiene que llamarles a todos. Con Ronda, eso es un encargo.» |
+| 0:15–0:35 | Se suelta la foto en el panel y se escribe «La doctora no viene hoy. Pásalos al jueves o viernes en la tarde.» | «Le doy la foto de su agenda y lo que necesito, en una frase.» |
+| 0:35–0:55 | «Revisar»: la lista leída, los horarios del jueves y viernes | «Ronda leyó la foto: nombres, teléfonos y citas, y armó los horarios para mover. Reviso y apruebo; nadie recibe una llamada antes.» |
+| 0:55–1:45 | «Llamar», confirmar; la lista en vivo. Se oye completa la llamada de quien pide la tarde | «Les llama a todos al mismo tiempo. Escuchen esta…» (se deja oír la llamada) |
+| 1:45–2:05 | El resultado y «Guardar lista» | «En dos minutos: quién confirmó, a quién se movió y a qué hora, y quién no contestó.» |
+| 2:05–2:40 | Una tarea de Claude Code junto a «Ronda para agentes»: el agente muestra la lista en el tablero, se aprueba ahí y el tablero se llena | «Y cualquier agente de Deska puede usar Ronda: lo pide, me muestra la lista en el lienzo, apruebo ahí y la sigue hasta el final.» |
+| 2:40–3:00 | El README: «Cómo instalar el panel» | «Para instalarlo: carga la carpeta `panel/` en Crear un panel o búscalo en Descubrir. El código está en GitHub.» |
+
 ## Cómo se instala (para el video y el README)
 
 **Mientras Deska revisa el panel:**

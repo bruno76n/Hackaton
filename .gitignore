@@ -20,3 +20,6 @@ __pycache__/
 # Archivos temporales del lector
 tmp/
 *.tmp
+
+# Foto de la agenda con números reales del demo (scripts/foto-agenda.mjs)
+agenda-video.png
