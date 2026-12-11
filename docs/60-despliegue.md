@@ -41,7 +41,7 @@ DATABASE_URL=postgresql://...neon.../ronda?sslmode=require   # solo Railway
 TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/ronda_test
 
 # URL pública del servidor (para las funciones y el webhook de Retell)
-PUBLIC_BASE_URL=https://ronda-production.up.railway.app
+PUBLIC_BASE_URL=https://ronda-demo.up.railway.app   # también es el host que acepta el MCP
 
 # Lector (con prefijo RONDA_ para que Claude Code no la tome como su llave)
 RONDA_ANTHROPIC_API_KEY=

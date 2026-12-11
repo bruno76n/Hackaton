@@ -2,7 +2,7 @@
 
 > Lo actualiza Claude Code al cerrar cada fase. Es lo primero que se lee.
 
-**Fase en curso:** F4, detenida: esperando llaves, Railway y Deska de Bruno para el ensayo general.
+**Fase en curso:** detenida tras F5: esperando llaves, Railway y Deska de Bruno para las llamadas reales. F6 no se empieza sin Bruno.
 **Entrega del hackathon:** viernes 11 de diciembre de 2026, en la noche.
 
 ## Fases
@@ -14,7 +14,7 @@
 | F2 | Llamadas: Retell, horarios apartados, resultados | Construida (83 pruebas); faltan llamadas reales |
 | F3 | Panel de Deska «Ronda» | Construida y probada en simulador; falta cargarla en Deska |
 | F4 | Pulido del demo y envío del panel a revisión | Todo lo que no depende de llaves, hecho; falta el ensayo con llamadas reales y el envío (Bruno) |
-| F5 | Servidor MCP propio (solo si Bruno lo dice) | En espera |
+| F5 | Servidor MCP propio | Construida y probada con el simulador; falta probarla con Claude Code y números reales |
 | F6 | Panel para agentes de Deska (solo si Bruno lo dice) | En espera |
 
 ## Falta de Bruno
@@ -32,11 +32,13 @@ Lo que Code no puede hacer solo. Detalle de cada punto en
       permitido en el perfil de salida
 - [ ] `TEST_PHONE_NUMBERS`: sus números para las pruebas
 - [ ] `ACCESS_CODES`: códigos para el demo y los jueces
+- [ ] `PUBLIC_BASE_URL` en Railway igual al dominio público (lo usan Retell y el MCP)
 - [ ] Deska 1.26.0 o posterior instalado en la Mac
 
 ## Último cierre
 
-2026-12-10 · F4 hasta donde se puede sin llaves: README, agenda limpia
-para el video, capturas, errores revisados, ruff y pytest en verde.
-Siguiente, cuando estén las llaves: desplegar en Railway, `setup_retell`,
-importar el número, llamada de prueba y ensayo general con 4 a 6 números.
+2026-12-11 · F5: servidor MCP en `/mcp` con las cinco herramientas, la misma
+lógica que `/v1/` y 86 pruebas en verde. Demostrado con el simulador (un
+agente crea, lanza y sigue la ronda; el panel la ve en vivo). Siguiente, con
+las llaves: Railway, `setup_retell`, llamada de prueba, ensayo general, y
+repetir F5 con `claude mcp add` y 2 números de prueba.

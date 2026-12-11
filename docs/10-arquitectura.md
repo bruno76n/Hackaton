@@ -76,11 +76,13 @@ ronda/
 │   │   │   ├── prompt.md         # prompt del agente (un solo lugar)
 │   │   │   └── setup_retell.py   # crea o actualiza el agente en Retell (idempotente)
 │   │   ├── dispatcher.py         # lanza llamadas respetando simultáneas y topes
+│   │   ├── reading.py            # de la lista leída (o la que trae un agente) a «por revisar»
+│   │   ├── task_view.py          # la vista completa del encargo (panel y MCP)
 │   │   ├── api/
 │   │   │   ├── tasks.py          # endpoints del panel
 │   │   │   ├── retell_functions.py  # funciones que Retell llama durante la llamada
 │   │   │   └── retell_webhook.py    # eventos de fin y análisis de llamada
-│   │   └── mcp_server.py         # F5, opcional
+│   │   └── mcp_server.py         # MCP en /mcp (F5) y su puerta de acceso
 │   └── tests/
 ├── panel/                        # panel «Ronda» para Deska (F3); detalle en 30-panel-deska.md
 └── panel-agents/                 # F6, opcional

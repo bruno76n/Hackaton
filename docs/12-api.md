@@ -124,6 +124,6 @@ Detalle en [llamadas con Retell](21-llamadas-retell.md).
 - `POST /retell/webhook`: eventos de la llamada. Verifica la firma; si no es
   válida, `401`.
 
-## MCP (F5, opcional)
+## MCP (F5)
 
-`/mcp`. Ver [MCP](40-mcp.md).
+`/mcp`, con el mismo `X-Access-Code`. Ver [MCP](40-mcp.md).

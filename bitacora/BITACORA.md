@@ -15,6 +15,7 @@ Una línea por parte terminada: fecha · fase · qué se hizo · commit.
 - 2026-12-10 · F2 · Horarios apartados (8 pruebas, 5 corridas seguidas en verde), despachador, funciones y webhook de Retell con firma, `voice/prompt.md` y `voice/setup_retell.py`. 83 pruebas en verde. Llamadas reales esperan llaves y números.
 - 2026-12-10 · F3 · Panel `panel/` completo (acceso, nuevo, leyendo, revisar, en vivo, resultado, sondeo, recuperación al recargar, CSV con `deska.files.save`, aviso al terminar). Probado en Chromium con un SDK falso contra el servidor con voz simulada: de punta a punta, recarga a mitad de ronda, claro y oscuro. Falta cargarlo en Deska (Bruno).
 - 2026-12-10 · F4 · Errores revisados en el panel con el simulador (archivo ilegible, sin texto, código inválido, sin conexión y su aviso que se quita al volver; fuera de horario y topes muestran el mensaje del servidor). README, `agenda-video.csv` limpia y 4 capturas en `panel/screenshots/` (borrador hecho con el simulador, 1560×1280). ruff y pytest en verde (83). El ensayo general con llamadas reales espera llaves y números.
+- 2026-12-11 · F5 · Servidor MCP en `/mcp` (SDK oficial v2): `create_task`, `get_task`, `start_calls`, `wait_for_updates`, `cancel_task`, con la misma lógica que `/v1/` (vista y creación extraídas a `task_view.py` y `reading.create_from_list`). 3 pruebas por HTTP con el cliente oficial; 86 en verde. Demostrado con el simulador en modo legado y moderno: un agente crea, muestra, lanza y sigue la ronda, y el panel la ve en «Encargos recientes» y en vivo. Falta repetirlo con Claude Code y números reales.
 
 ## Decisiones por revisar
 
@@ -32,6 +33,9 @@ Lo que Code decidió sin Bruno: qué opciones vio, cuál eligió y por qué.
 - **Panel, textos nuevos:** «Descartar encargo» en revisión, confirmación al detener, «{n} en espera» y título «Detenido». Anotados en `docs/31`.
 - **Panel, en vivo:** «listas» cuenta todo estado final menos buzón y no contestó (esos van en «sin contestar»). Se sigue sondeando después de detener mientras haya llamadas en curso.
 - **Capturas de `panel/screenshots/`**: salen de Chromium con un SDK falso y la voz simulada, no de Deska. Muestran solo el panel. Si Bruno prefiere capturas tomadas dentro de Deska, se reemplazan con el mismo nombre.
+- **MCP con el SDK v2** (`MCPServer`, la versión actual en PyPI; `docs/40` no decía versión). Sin sesiones y con respuestas JSON. Va montado en `/` al final de la app: las rutas que nadie atiende ahora las responde `AccessGuard` con el mismo 404 en JSON.
+- **MCP, `create_task`** acepta además `kind`, `goal_summary`, `agent_instructions` y `slot_minutes` opcionales: si el agente los manda (con `free_ranges`, aunque sea vacío) no se llama a Claude; si faltan y no hay llave de Anthropic, la herramienta lo dice.
+- **MCP y `PUBLIC_BASE_URL`**: el SDK solo acepta peticiones cuyo `Host` esté en su lista; la armo con `PUBLIC_BASE_URL` + localhost. Si en Railway falta o no coincide con el dominio, el MCP responde 421.
 - **Columnas extra** respecto a `docs/11-datos.md`: `people.issues` (problemas de la fila, para la revisión), `people.requeued` (regresar a la cola una sola vez si Retell dice que no hay lugar) y `calls_log.task_id` (para borrar en cascada a los 7 días). Ya están en el documento.
 
 ## Falta de Bruno
@@ -47,6 +51,7 @@ Lo que solo Bruno puede dar. Se tacha cuando llega.
 - [ ] Telnyx: usuario y contraseña SIP, número y México permitido
 - [ ] `TEST_PHONE_NUMBERS` y `ALLOWED_DEMO_NUMBERS`
 - [ ] `ACCESS_CODES`
+- [ ] `PUBLIC_BASE_URL` en Railway igual al dominio público (lo usan Retell y el MCP)
 - [ ] Deska instalado para cargar el panel
 
 ## Llamadas reales hechas

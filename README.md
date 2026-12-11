@@ -24,6 +24,23 @@ guarda la lista para Excel.
 
 **Cuando Deska lo apruebe:** busca «Ronda» en Descubrir e instálalo.
 
+## Usarlo desde un agente (MCP)
+
+Ronda también es un servidor MCP en `/mcp`, con el mismo código de acceso.
+Un agente (por ejemplo, Claude Code en la terminal o dentro de Deska) puede
+crear una ronda, mostrarte la lista, lanzar las llamadas cuando digas que sí y
+seguir el avance. El encargo aparece también en el panel.
+
+```bash
+claude mcp add --transport http ronda https://ronda-demo.up.railway.app/mcp \
+  --header "X-Access-Code: <tu código>"
+```
+
+Luego pídele, por ejemplo: «Crea una ronda para el Consultorio Ruiz con estas
+2 personas y confírmales la cita de mañana». Herramientas: `create_task`,
+`get_task`, `start_calls` (siempre después de que confirmes), `wait_for_updates`
+y `cancel_task`. Detalle en [docs/40-mcp.md](docs/40-mcp.md).
+
 ## Cómo funciona por dentro
 
 1. El **panel** (HTML, CSS y JS sin compilar) manda la foto, el Excel o el

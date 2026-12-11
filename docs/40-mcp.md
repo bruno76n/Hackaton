@@ -15,26 +15,39 @@
 
 ## Cómo se monta
 
-- SDK oficial de MCP para Python, transporte HTTP (el «streamable HTTP» de
-  la especificación), montado en la misma app de FastAPI en `/mcp`, sin
-  estado entre peticiones si el SDK lo permite. Verificar en la
-  documentación oficial cómo montarlo dentro de FastAPI.
-- Acceso: el mismo encabezado `X-Access-Code`. Para Claude Code:
+- SDK oficial de MCP para Python **v2** (`mcp>=2.3`, clase `MCPServer`),
+  transporte Streamable HTTP, montado en la misma app de FastAPI con
+  `app.mount("/", …)` al final de las rutas; el endpoint queda en `/mcp`
+  (`server/app/mcp_server.py`). La lifespan de la app entra a
+  `mcp.session_manager.run()`, como pide la documentación para apps montadas.
+- Sin sesiones (`stateless_http=True`) y con respuestas JSON
+  (`json_response=True`): cada llamada es un POST suelto. Así no importa a qué
+  réplica llegue.
+- **Host permitido:** el SDK rechaza con `421` cualquier `Host` que no esté en
+  su lista (protección contra DNS rebinding). La lista sale de
+  `PUBLIC_BASE_URL` más `127.0.0.1` y `localhost`. En Railway,
+  `PUBLIC_BASE_URL` tiene que ser el dominio público o el MCP no contesta.
+- Acceso: el mismo encabezado `X-Access-Code`. Lo revisa `AccessGuard` antes de
+  llegar al MCP (sin código activo, `401` con el error en español; cualquier
+  otra ruta no atendida, `404`). Para Claude Code (sintaxis confirmada en su
+  documentación):
   `claude mcp add --transport http ronda https://<host>/mcp --header "X-Access-Code: <código>"`
-  (verificar la sintaxis en la documentación de Claude Code).
 - **Sin lógica propia:** cada herramienta llama a las mismas funciones que
-  usan los endpoints `/v1/` (mismos topes, modo seguro y estados).
+  usan los endpoints `/v1/` (mismos topes, modo seguro y estados): la vista
+  del encargo vive en `app/task_view.py` y la creación en
+  `app/reading.py` (`create_from_list`).
 - Nombres y descripciones en inglés; los mensajes que regresan, en
-  español.
+  español. Las fallas que el agente puede corregir regresan como error de
+  herramienta (`is_error`) con el mensaje en español.
 
 ## Herramientas
 
 | Herramienta | Entrada | Qué hace |
 |---|---|---|
-| `create_task` | `business_name`, `request_text`, `people` (lista de `{name, phone, original_at?, note?}`), `free_ranges?` | Crea el encargo ya en `review`. El agente ya leyó la foto por su cuenta, así que aquí no se usa el lector de imágenes; pero sí se usa Claude para armar `kind`, `goal_summary` y `agent_instructions` desde `request_text` si no vienen |
+| `create_task` | `business_name`, `request_text`, `people` (lista de `{name, phone, original_at?, note?}`, de 1 a 20), `free_ranges?` (`[{start, end}]`), y opcionales `slot_minutes`, `kind`, `goal_summary`, `agent_instructions` | Crea el encargo ya en `review`. El agente ya leyó la foto por su cuenta, así que aquí no se usa el lector de imágenes; pero sí se usa Claude para armar `kind`, `goal_summary`, `agent_instructions` y los horarios desde `request_text` si no vienen. Si el agente los manda todos (y `free_ranges`, aunque sea vacío), no se llama al lector |
 | `get_task` | `task_id`, `after_event?` | Lo mismo que `GET /v1/tasks/{id}` |
 | `start_calls` | `task_id`, `confirm_count` | Lo mismo que aprobar. La descripción le dice al agente: «Show the list to the user and get explicit confirmation before calling this. Real phone calls will be made.» |
-| `wait_for_updates` | `task_id`, `after_event`, `timeout_s` (máx. 25) | Espera hasta que haya eventos nuevos o se acabe el tiempo; regresa los eventos y los contadores. Sirve para que el agente siga el avance sin sondear a ciegas |
+| `wait_for_updates` | `task_id`, `after_event`, `timeout_s` (máx. 25) | Espera hasta que haya eventos nuevos o se acabe el tiempo (o regresa de inmediato si el encargo ya no está llamando); regresa `status`, contadores, `summary_line`, el resultado de cada persona, los eventos y `next_cursor`. Sirve para que el agente siga el avance sin sondear a ciegas |
 | `cancel_task` | `task_id` | Lo mismo que cancelar |
 
 ## Criterio de terminado
@@ -45,3 +58,9 @@ prueba) y confírmales la cita de mañana». El agente crea el encargo,
 muestra la lista, pide confirmación, lanza las llamadas, sigue el avance
 con `wait_for_updates` y reporta el resultado. En el panel «Ronda» el mismo
 encargo aparece en «Encargos recientes» y se ve en vivo.
+
+**Estado (2026-12-11):** probado con lector y voz simulados, por HTTP real, en
+modo legado y moderno del protocolo: un agente crea la ronda, la muestra,
+lanza las llamadas, sigue el avance y reporta; el mismo encargo aparece en el
+panel y se ve en vivo. Falta repetirlo con Claude Code y 2 números de prueba
+reales.
