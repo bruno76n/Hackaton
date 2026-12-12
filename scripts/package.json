@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "description": "Dependencias de los scripts de prueba de Ronda (simulador y foto de la agenda). Solo hacen falta en la Mac; la nube ya trae Playwright.",
+  "type": "module",
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

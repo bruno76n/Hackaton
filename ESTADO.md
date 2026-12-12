@@ -2,7 +2,9 @@
 
 > Lo actualiza Claude Code al cerrar cada fase. Es lo primero que se lee.
 
-**Fase en curso:** detenida tras F6: esperando llaves, Railway y Deska de Bruno para las llamadas reales y para cargar y enviar los dos paneles.
+**Fase en curso:** F0 a F6 construidas y probadas con el simulador. Lo que
+falta ya no es código: desplegar, llamadas reales, cargar y enviar los dos
+paneles, y el video. Se sigue en local (ver «Para seguir»).
 **Entrega del hackathon:** viernes 11 de diciembre de 2026, en la noche.
 
 ## Fases
@@ -16,6 +18,32 @@
 | F4 | Pulido del demo y envío del panel a revisión | Todo lo que no depende de llaves, hecho; falta el ensayo con llamadas reales y el envío (Bruno) |
 | F5 | Servidor MCP propio | Construida y probada con el simulador; falta probarla con Claude Code y números reales |
 | F6 | Panel para agentes de Deska | Construida y probada con el simulador y un Deska falso; falta cargarla en Deska, probarla con Claude Code y enviarla a revisión |
+
+## Para seguir (en orden)
+
+Cómo preparar la Mac: [docs/66-local.md](docs/66-local.md).
+
+1. **Railway:** proyecto desde `bruno76n/Hackaton`, rama `main`, raíz
+   `server/`, variables de `server/.env.example` y un dominio público
+   (ideal `ronda-demo.up.railway.app`). Si sale otro, cambiarlo en
+   `panel/panel.json` (`network`) y `panel/js/config.js`, y ponerlo en
+   `PUBLIC_BASE_URL`. Detalle en `docs/60-despliegue.md`.
+2. **Revisar el despliegue:** `bash scripts/probar-servidor.sh https://<dominio> <código>`
+   tiene que salir todo con ✔.
+3. **Retell** (con las llaves en `server/.env` y `PUBLIC_BASE_URL` apuntando
+   a Railway): `uv run python -m app.voice.setup_retell`, luego
+   `--import-number` y una `--test-call` a un número de `TEST_PHONE_NUMBERS`.
+   Máximo 10 llamadas reales por sesión; anotarlas en la bitácora.
+4. **Deska:** cargar `panel/` y `panel-agents/`, y probar lo que dice el
+   reporte de F6 (`docs/41-panel-agentes.md` y `docs/80-entrega-y-video.md`):
+   temas, «Probar una acción», una ronda real con 2 números de prueba.
+5. **MCP:** `claude mcp add --transport http ronda https://<dominio>/mcp --header "X-Access-Code: <código>"`
+   y el recorrido con «Ronda para agentes» (`panel-agents/COMO-USAR.md`).
+6. **Enviar los dos paneles a revisión** (`docs/80-entrega-y-video.md`), con
+   un código de acceso para quien revise.
+7. **Video:** números del demo en `referencias/ejemplos/agenda-video.csv`,
+   `node scripts/foto-agenda.mjs …` para la foto, y el guion de
+   `docs/80-entrega-y-video.md`.
 
 ## Falta de Bruno
 

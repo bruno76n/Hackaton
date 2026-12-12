@@ -2,24 +2,19 @@
 // un CSV con columnas Nombre, Teléfono, Hora y Motivo. Existe para el video:
 // la foto que se suelta en el panel tiene que traer los números del demo
 // (ALLOWED_DEMO_NUMBERS) para que el modo seguro deje llamarlos, y así se
-// regenera en un minuto cuando cambian. Usa Playwright (ya instalado en la
-// nube) y la letra Patrick Hand de Google Fonts.
+// regenera en un minuto cuando cambian. Usa Playwright (ver scripts/playwright.mjs)
+// y la letra Patrick Hand de Google Fonts.
 //
 // Uso: node scripts/foto-agenda.mjs <agenda.csv> <salida.png> ["Dra. Ana Ruiz - citas de hoy"]
 
-import { createRequire } from 'node:module'
-import { execSync } from 'node:child_process'
 import fs from 'node:fs'
+import { chromium } from './playwright.mjs'
 
 const [csvPath, outPath, title = 'Dra. Ana Ruiz  -  citas de hoy'] = process.argv.slice(2)
 if (!csvPath || !outPath) {
   console.error('Uso: node scripts/foto-agenda.mjs <agenda.csv> <salida.png> ["título"]')
   process.exit(1)
 }
-
-// Playwright vive instalado de forma global en la nube.
-const globalRoot = execSync('npm root -g').toString().trim()
-const { chromium } = createRequire(`${globalRoot}/`)('playwright')
 
 const [header, ...lines] = fs.readFileSync(csvPath, 'utf8').trim().split(/\r?\n/)
 const columns = header.split(',').map((c) => c.trim())

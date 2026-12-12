@@ -107,7 +107,7 @@ bash scripts/probar-servidor.sh https://ronda-demo.up.railway.app <código>
 
 Code no crea cuentas ni toca el tablero de ningún servicio. Bruno pone:
 
-0. **GitHub y la nube:** el repositorio `bruno76n/ronda` con acceso para la
+0. **GitHub y la nube:** el repositorio `bruno76n/Hackaton` con acceso para la
    app de Claude, y el entorno «Ronda» en claude.ai/code con su red y sus
    variables. Pasos exactos en [la nube](65-nube.md) («Lo que hace Bruno»).
 1. **Neon:** un proyecto «ronda» y su `DATABASE_URL` (solo para Railway).

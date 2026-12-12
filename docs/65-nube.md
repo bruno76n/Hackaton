@@ -37,7 +37,7 @@ errores de «no me deja subir»:
 |---|---|
 | Etiquetas (`git tag`, `git push --tags`) | **No se usan.** El proxy rechaza todo lo que no sea una rama |
 | Borrar ramas en GitHub | No se hace. El proxy lo rechaza |
-| `gh pr create`, `gh pr …`, `gh issue …` | No funcionan: usan GraphQL y el proxy responde 403. Si hace falta un PR, `gh api repos/bruno76n/ronda/pulls -f title=… -f head=… -f base=main` |
+| `gh pr create`, `gh pr …`, `gh issue …` | No funcionan: usan GraphQL y el proxy responde 403. Si hace falta un PR, `gh api repos/bruno76n/Hackaton/pulls -f title=… -f head=… -f base=main` |
 | A qué rama se sube | A `main`, con `git push origin HEAD:main`. Si la sesión trabaja en una rama propia (`claude/…`) y subir a `main` falla, se sube a esa rama y se anota su nombre en la bitácora para que Bruno apunte Railway ahí |
 | `.env` y llaves | Nunca se suben. Ya están en `.gitignore` |
 | Archivos grandes | Nada de binarios pesados, videos ni `node_modules` en el repositorio |
@@ -90,7 +90,7 @@ bloquearía Retell, Railway y Telnyx. Si una petición falla con
 ## Lo que hace Bruno (una sola vez)
 
 1. **Repositorio:** crear en GitHub el repositorio privado
-   `bruno76n/ronda` y, si la app de Claude en GitHub está instalada solo
+   `bruno76n/Hackaton` y, si la app de Claude en GitHub está instalada solo
    para algunos repositorios, **agregarle `ronda`** (GitHub › Settings ›
    Applications › Claude › Configure › Repository access). Sin eso, la
    sesión no puede subir cambios.

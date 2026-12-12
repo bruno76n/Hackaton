@@ -23,3 +23,7 @@ tmp/
 
 # Foto de la agenda con números reales del demo (scripts/foto-agenda.mjs)
 agenda-video.png
+
+# Dependencias de los scripts de prueba (scripts/package.json)
+node_modules/
+package-lock.json

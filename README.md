@@ -89,6 +89,10 @@ uv run python -m app.voice.setup_retell                    # crear o actualizar 
 uv run python -m app.voice.setup_retell --import-number    # importar el número de Telnyx a Retell
 ```
 
+Para trabajar en tu máquina (Postgres de pruebas, variables, cargar los
+paneles) sigue [docs/66-local.md](docs/66-local.md). Para probar todo sin
+llaves ni llamadas reales está el [simulador](scripts/simulador/LEEME.md).
+
 En Railway: proyecto desde este repositorio, rama `main`, carpeta raíz
 `server/` (trae su `Dockerfile` y `railway.json`). El host público va en
 `panel/panel.json` (`network`) y en `panel/js/config.js`.

@@ -12,10 +12,11 @@ revisiones largas.
 
 ## Antes de cualquier tarea
 
-0. **Este proyecto se trabaja en la nube** (claude.ai/code). Al empezar cada
-   sesión corre `bash scripts/cloud-start.sh` (prepara git, Postgres de
-   pruebas y dependencias; es idempotente). Las reglas de git y de la nube
-   están en `docs/65-nube.md`: léelas en la primera sesión.
+0. **¿Nube o local?** En la nube (claude.ai/code), al empezar cada sesión
+   corre `bash scripts/cloud-start.sh` (prepara git, Postgres de pruebas y
+   dependencias; es idempotente); las reglas están en `docs/65-nube.md`. En
+   la Mac de Bruno, sigue `docs/66-local.md` (Postgres, variables, simulador
+   y cómo cargar los paneles). Léelo en la primera sesión de cada lugar.
 1. Lee `ESTADO.md`: dice en qué fase vas y qué falta.
 2. Abre `sesiones/PLAN.md` y el archivo de la fase en curso. Ahí dice qué
    construir y qué documentos leer para cada parte.

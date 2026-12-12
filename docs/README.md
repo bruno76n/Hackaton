@@ -36,8 +36,8 @@ demás lo enlazan en vez de repetirlo.
 | [Prompt del agente de voz](23-prompt-agente.md) | El texto exacto del agente y las funciones que usa |
 | [Panel de Deska](30-panel-deska.md) | panel.json, reglas del sandbox, pantallas, sondeo y archivos |
 | [Diseño y textos](31-diseno-y-textos.md) | Estilo visual y todos los textos de la interfaz |
-| [Servidor MCP](40-mcp.md) | Herramientas para agentes (fase F5, opcional) |
-| [Panel para agentes](41-panel-agentes.md) | Panel con acciones para agentes de Deska (fase F6, opcional) |
+| [Servidor MCP](40-mcp.md) | Herramientas para agentes (fase F5) |
+| [Panel para agentes](41-panel-agentes.md) | Panel con acciones para agentes de Deska (fase F6) |
 
 ## Operación
 
@@ -46,6 +46,7 @@ demás lo enlazan en vez de repetirlo.
 | [Seguridad y límites](50-seguridad-y-limites.md) | Modo seguro, códigos de acceso, topes, horario de llamadas, firmas y datos personales |
 | [Despliegue](60-despliegue.md) | Railway, Neon, variables de entorno, configurar Retell y Telnyx, comandos, lo que pone Bruno |
 | [La nube](65-nube.md) | Cómo se trabaja en claude.ai/code: arranque de sesión, reglas de git, Postgres de pruebas, red y variables |
+| [Trabajar en local](66-local.md) | Cómo seguir en la Mac: qué instalar, Postgres de pruebas, variables, simulador, paneles en Deska y git |
 | [Forma de trabajo](70-forma-de-trabajo.md) | Modo autónomo ligero, qué es «verde», pruebas, commits y bitácora |
 | [Entrega y video](80-entrega-y-video.md) | Qué debe mostrar el video, cómo se instala, capturas |
 | [Para después](90-para-despues.md) | Lo que no entra al demo y cómo se mudaría a Dialmoose |
@@ -56,3 +57,6 @@ demás lo enlazan en vez de repetirlo.
 - `bitacora/BITACORA.md`: sesiones, decisiones por revisar, falta de Bruno.
 - `referencias/enlaces-oficiales.md`: documentación oficial de cada servicio.
 - `referencias/ejemplos/`: archivos de prueba para el lector.
+- `scripts/`: arranque en la nube, `probar-servidor.sh` (revisar un
+  servidor desplegado), `foto-agenda.mjs` (la foto del video) y
+  `simulador/` (probar todo sin llaves; ver su `LEEME.md`).
