@@ -2,7 +2,7 @@
 
 **Das tu lista y lo que necesitas. Te regresamos la lista trabajada.**
 
-![Ronda: la lista trabajada](docs/img/ronda-web.png)
+![Ronda en vivo: cada llamada y el tablero de horarios](docs/img/ronda-web.png)
 
 Ronda hace por ti la ronda de llamadas. Le das la foto de tu agenda (o un
 Excel o CSV) y escribes en una frase lo que necesitas. Unos agentes de voz

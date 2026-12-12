@@ -146,9 +146,12 @@ export function mount(root, ctx, { error: readError = '', draft = '' } = {}) {
   // 4. Leer lista
   const error = h('p', { class: 'err', role: 'alert' })
   const readButton = h('button', { class: 'btn primary lg', type: 'button', onclick: read }, T.new.read)
+  const hint = h('p', { class: 'fine', 'aria-live': 'polite' })
 
   function refresh() {
-    readButton.disabled = !(request.value.trim() && file && from.value.trim())
+    const missing = [!request.value.trim() && T.new.missing.request, !file && T.new.missing.list, !from.value.trim() && T.new.missing.from].filter(Boolean)
+    readButton.disabled = missing.length > 0
+    hint.textContent = missing.length ? T.new.missing.say(missing) : T.new.readHint
   }
 
   async function read() {
@@ -182,7 +185,7 @@ export function mount(root, ctx, { error: readError = '', draft = '' } = {}) {
       drop,
       h('label', { class: 'field-h', for: 'from' }, T.new.from),
       from,
-      h('div', { class: 'actions' }, readButton, h('p', { class: 'fine' }, T.new.readHint)),
+      h('div', { class: 'actions' }, readButton, hint),
       error,
     ),
   )

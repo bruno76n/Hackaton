@@ -19,8 +19,13 @@ import * as review from './views/review.js'
 
 const SCREEN_OF = { reading: review, review, calling: live, done: result, cancelled: result }
 
-/** Pantalla de un encargo. Detenido con llamadas en curso: sigue «En vivo» hasta que cierren. */
+/**
+ * Pantalla de un encargo. Si ya se ve «En vivo», ahí se queda al terminar: muestra
+ * «Terminamos.» y el tablero completo, y «Ver lista trabajada» lleva al resultado.
+ * Detenido con llamadas en curso: sigue «En vivo» hasta que cierren.
+ */
 function screenOf(task) {
+  if (state.screen === live && (task.status === 'done' || task.status === 'cancelled')) return live
   if (task.status === 'cancelled' && task.people.some((p) => p.status === 'calling')) return live
   return SCREEN_OF[task.status]
 }

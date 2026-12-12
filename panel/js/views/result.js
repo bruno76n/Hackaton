@@ -62,6 +62,12 @@ export function mount(root, ctx) {
     return h('div', { class: 'yrow' }, h('span', { class: 'nm' }, name(person)), h('span', { class: 'why' }, whyYours(person)))
   }
 
+  /** Las que se quitaron a propósito en Revisar: siguen en la lista, aunque no se llamaron. */
+  function removedLine(people) {
+    if (!people.length) return null
+    return h('p', { class: 'fine res-removed' }, T.result.removed(people.map((p) => p.name)))
+  }
+
   function noneRow(person) {
     return h('div', { class: 'yrow' }, h('span', { class: 'nm' }, name(person)), h('span', { class: 'why' }, person.outcome_note || person.status_label))
   }
@@ -131,6 +137,7 @@ export function mount(root, ctx) {
         head: h('div', { class: 'colh' }, h('span', {}, cols.person), h('span', { class: 'o' }, cols.original), h('span', {}, cols.outcome), h('span')),
       }),
       group(T.result.none, of('none'), noneRow, { hideEmpty: true }),
+      removedLine(task.people.filter((p) => markOf(p) === 'off')),
     )
   }
 

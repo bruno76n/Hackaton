@@ -248,7 +248,7 @@ button{cursor:pointer}
 .slot.taken::before{clip-path:inset(0 0 0 0);background:var(--green);inset:0;border-radius:8px}
 [data-theme="dark"] .slot.held,[data-theme="dark"] .slot.taken,[data-theme="dark"] .slot.held .who-s,[data-theme="dark"] .slot.taken .who-s{color:var(--on-mark)}
 [data-theme="dark"] .slot.held{border-color:var(--yellow)}
-.slot.nope{animation:nope .9s ease-out}
+.slot.nope{animation:nope .9s ease-out 3}
 @keyframes nope{0%,100%{box-shadow:0 0 0 0 transparent}25%,65%{box-shadow:0 0 0 3px var(--pink)}}
 .board .fine{margin-top:12px;max-width:30ch}
 .skipped{margin-top:22px;font-size:14px;color:var(--ink-2)}
@@ -441,6 +441,7 @@ html,body{background:var(--sheet)}
 .rv-script{margin-top:32px;max-width:780px}
 .rv-script[hidden]{display:none}
 .rv-script .rv-text{margin-top:12px}
+.inp.rv-text[hidden]{display:none}
 .slots-ed[hidden]{display:none}
 .rv .bar .ask{flex:1 1 auto;justify-content:flex-end}
 @container app (max-width: 760px){
@@ -472,6 +473,7 @@ html.is-deska .rv .bar .ask .btn{flex:1}
 }
 
 /* ---------- pantalla: lista trabajada ---------- */
+.res-removed{margin-top:22px}
 .result .yrow{grid-template-columns:minmax(0,1fr) minmax(0,2.2fr)}
 .yrow .nm{font-weight:620;font-size:16px}
 .rr{cursor:pointer;color:inherit;font:inherit}

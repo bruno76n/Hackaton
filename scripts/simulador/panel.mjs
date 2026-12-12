@@ -8,6 +8,7 @@
 //   node scripts/simulador/panel.mjs [web|deska] [light|dark] [carpeta]
 // web: la app que sirve el servidor en / (1360 de ancho; antes, bash scripts/sync-web.sh).
 // deska: el panel en 5500 con el Deska falso, en la forma compacta (440 de ancho).
+// WIDTH y HEIGHT cambian el tamaño (p. ej. 480×760 para las capturas del panel).
 import fs from 'node:fs'
 import { chromium } from '../playwright.mjs'
 
@@ -20,7 +21,10 @@ fs.mkdirSync(OUT, { recursive: true })
 
 const browser = await chromium.launch()
 const context = await browser.newContext({
-  viewport: form === 'web' ? { width: 1360, height: 900 } : { width: 440, height: 800 },
+  viewport: {
+    width: Number(process.env.WIDTH) || (form === 'web' ? 1360 : 440),
+    height: Number(process.env.HEIGHT) || (form === 'web' ? 900 : 800),
+  },
   deviceScaleFactor: 2,
   colorScheme: theme,
   acceptDownloads: true,
@@ -89,7 +93,11 @@ await page.waitForTimeout(1500)
 await shot('en-vivo-cerrando')
 
 // Lista trabajada
-await page.waitForSelector('text=Lista trabajada', { timeout: 90000 })
+await page.getByRole('button', { name: 'Ver lista trabajada' }).waitFor({ timeout: 90000 })
+await page.waitForTimeout(1200)
+await shot('en-vivo-terminamos')
+await page.getByRole('button', { name: 'Ver lista trabajada' }).click()
+await page.waitForSelector('text=Lista trabajada')
 await page.waitForTimeout(1200)
 await shot('lista-trabajada')
 const first = page.locator('button.rr').first()

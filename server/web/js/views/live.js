@@ -6,7 +6,7 @@
 
 import { api } from '../api.js'
 import { T } from '../texts.js'
-import { animateWaves, clear, clock, confirmInline, h, initials, markOf, marked, setMark, shortName, wave } from '../ui.js'
+import { animateWaves, clear, clock, confirmInline, h, initials, markOf, marked, reducedMotion, setMark, shortName, wave } from '../ui.js'
 
 const OPEN = new Set(['queued', 'calling'])
 
@@ -124,6 +124,17 @@ export function mount(root, ctx) {
     }
   }
 
+  /** Alguien pidió un horario ya apartado: la celda parpadea en rosa (la coordinación se ve). */
+  function flashBusy(event) {
+    const text = event.text.toLowerCase()
+    const s = ctx.task.slots.find((x) => text.includes(`${x.day_label.toLowerCase()}, ${x.time_label}`))
+    const slot = s && slots.get(s.id)
+    if (!slot || reducedMotion()) return
+    slot.cell.classList.remove('nope')
+    void slot.cell.offsetWidth // reinicia la animación si vuelve a pasar
+    slot.cell.classList.add('nope')
+  }
+
   // ---------- Línea de estado ----------
 
   function paintStatus(task, called) {
@@ -182,8 +193,9 @@ export function mount(root, ctx) {
   const timer = setInterval(() => rows.forEach(tick), 1000)
 
   return {
-    update(task) {
+    update(task, fresh = []) {
       paint(task)
+      fresh.filter((e) => e.kind === 'slot_busy').forEach(flashBusy)
     },
     destroy() {
       clearInterval(timer)

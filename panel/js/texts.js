@@ -44,7 +44,7 @@ export const T = {
       ['Marta Gómez', 's', 'Le dejamos recado', false],
       ['Pedro Sánchez', 'p', 'Falta un dígito en su teléfono', false],
     ],
-    sampleCaption: 'Así regresa una agenda de 8 citas cuando la doctora no puede ir.',
+    sampleCaption: 'Así regresa una agenda cuando la doctora no puede ir.',
   },
 
   new: {
@@ -69,6 +69,12 @@ export const T = {
     read: 'Leer lista',
     reading: 'Subiendo…',
     readHint: 'Primero te enseñamos lo que leímos. No llamamos a nadie hasta que tú lo digas.',
+    missing: {
+      request: 'qué necesitas',
+      list: 'tu lista',
+      from: 'de parte de quién llamamos',
+      say: (parts) => `Para leer falta: ${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} y ${parts.at(-1)}` : parts[0]}.`,
+    },
     readFailed: 'No pudimos leer tu lista.',
     sampleFailed: 'No pudimos abrir la agenda de ejemplo. Intenta otra vez.',
   },
@@ -159,6 +165,7 @@ export const T = {
   },
 
   result: {
+    removed: (names) => `No llamamos a ${names.length > 1 ? `${names.slice(0, -1).join(', ')} ni a ${names.at(-1)}` : names[0]}: ${names.length > 1 ? 'las quitaste' : 'la quitaste'} de la lista.`,
     title: 'Lista trabajada',
     newRound: 'Nueva ronda',
     save: 'Guardar lista',
