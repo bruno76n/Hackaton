@@ -28,7 +28,8 @@ En otra, el recorrido que quieras (desde la raíz del repositorio):
 
 | Comando | Qué prueba |
 |---|---|
-| `node scripts/simulador/panel.mjs capturas-panel dark` | El panel «Ronda» completo: código, nuevo, revisar, llamar, en vivo, recarga a mitad y resultado |
+| `node scripts/simulador/panel.mjs [web\|deska] [light\|dark] [carpeta]` | Ronda v2 completa por la interfaz: acceso, nueva con la agenda de ejemplo, revisar, llamar, en vivo, lista trabajada y guardar; falla si hay errores en la consola |
+| `node scripts/simulador/escenario-video.mjs [--capturas carpeta] [light\|dark]` | El escenario del video (5 papeles, incluida la llamada clave del horario ya apartado) y comprueba el guion |
 | `cd server && uv run python ../scripts/simulador/agente-mcp.py` | Un agente que usa el MCP: crea, lanza y sigue la ronda |
 | `node scripts/simulador/tablero.mjs dark` | El panel para agentes con un agente simulado: MCP + acciones del panel + la persona aprueba en el tablero |
 | `node scripts/simulador/tablero-limites.mjs` | El panel para agentes sin permiso, con el MCP apagado y como página oculta |

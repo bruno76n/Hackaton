@@ -52,35 +52,43 @@ LIMIT_PEOPLE = "El demo permite hasta {max} personas por encargo."
 LIMIT_SLOTS = "El demo permite hasta {max} horarios por encargo."
 
 
-def first_name(name: str) -> str:
-    parts = name.split()
-    return parts[0] if parts else "Sin nombre"
-
-
-# Eventos de la línea en vivo. `name` es el nombre completo; se usa el primero.
-def ev_calling(name: str) -> str:
-    return f"Llamando a {first_name(name)}…"
+# Eventos de la línea en vivo. Cada fila de «En vivo» ya muestra el nombre, así que
+# los textos de una persona no lo repiten: cuentan qué pasó en su llamada. La única
+# excepción es «Contestó {nombre}»: el panel para agentes lo busca con el nombre.
+EV_CALLING = "Llamando…"
 
 
 def ev_answered(name: str) -> str:
     return f"Contestó {name.strip() or 'Sin nombre'}"
 
 
-def ev_outcome(status: str, name: str, note: str = "", slot_label: str = "") -> str:
-    who = first_name(name)
+def ev_offered(labels: list[str]) -> str:
+    """«Le ofrecimos jue 17, 4:00 pm y vie 18, 4:30 pm»."""
+    return f"Le ofrecimos {' y '.join(labels[:2])}"
+
+
+def ev_slot_busy(label: str) -> str:
+    return f"Pidió {label}, que ya estaba apartado"
+
+
+def ev_held(label: str) -> str:
+    return f"Apartó {label}"
+
+
+def ev_outcome(status: str, note: str = "", slot_label: str = "") -> str:
     texts = {
-        "confirmed": f"{who} confirmó su cita",
-        "rescheduled": f"{who} pasó al {slot_label}",
-        "cancelled": f"{who} canceló su cita",
-        "notified": f"{who} recibió el aviso",
-        "no_slot": f"{who} no encontró horario: {note}" if note else f"{who} no encontró horario",
-        "wrong_person": f"Contestó otra persona por {who}; se dejó recado",
-        "do_not_call": f"{who} pidió que no le llamen",
-        "other": f"{who}: {note}" if note else f"{who}: ver nota",
-        "voicemail": f"{who} no contestó; le dejamos recado",
-        "no_answer": f"{who} no contestó",
-        "failed": f"No se pudo llamar a {who}",
-        "excluded": f"{who}: {note}" if note else f"{who} no se llama",
+        "confirmed": "Confirmó su cita",
+        "rescheduled": f"Movió su cita a {slot_label}",
+        "cancelled": "Canceló su cita",
+        "notified": "Recibió el aviso",
+        "no_slot": f"No encontró horario: {note}" if note else "No encontró horario",
+        "wrong_person": "Contestó otra persona; le dejamos recado",
+        "do_not_call": "Pidió que no le llamen",
+        "other": note or "Ver nota",
+        "voicemail": "Contestó el buzón; le dejamos recado",
+        "no_answer": "No contestó",
+        "failed": "No se pudo llamar",
+        "excluded": note or "No se llama",
     }
     return texts[status]
 
@@ -120,16 +128,87 @@ def summary_line(counts: dict[str, int]) -> str:
     return f"De {total}: {', '.join(parts)}."
 
 
-# Respuestas de las funciones del agente de voz (las dice el agente, no el panel).
-FN_NO_SLOTS = "Ya no hay horarios disponibles. Registra no_slot con lo que pidió la persona."
-FN_NO_MATCH = "No hay horarios con esa preferencia; los más cercanos son estos."
-FN_SLOTS_OK = "Estos son los horarios disponibles. Ofrece como máximo dos."
-FN_SLOT_GONE = "Ese horario ya lo tomó alguien. Ofrece otro de estos."
-FN_SLOT_UNKNOWN = "Ese código de horario no existe. Usa uno de estos."
-FN_CONFIRM_FAILED = "No se pudo confirmar ese horario; ya no está libre. Ofrece otro."
-FN_ALREADY_CLOSED = "El resultado de esta llamada ya quedó registrado."
+# Respuestas de las funciones del agente de voz. `say` es lo que el agente le dice a la
+# persona (con sus palabras); `next` es qué hacer después y no se lee en voz alta.
+# Nunca llevan códigos internos. Ver docs/21-llamadas-retell.md («Funciones»).
+def spoken_slot(label: str) -> str:
+    """«jueves 17, 4:30 pm» → «el jueves 17 a las 4:30 pm»; «hoy 1:00 pm» → «hoy a la 1:00 pm»."""
+    clock = " ".join(label.split()[-2:])
+    day = label[: -len(clock)].rstrip(", ")
+    article = "a la" if clock.startswith("1:") else "a las"
+    prefix = "" if day in ("hoy", "mañana") else "el "
+    return f"{prefix}{day} {article} {clock}"
+
+
+def _options(labels: list[str]) -> str:
+    spoken = [spoken_slot(label) for label in labels[:2]]
+    return " o ".join(spoken)
+
+
+def say_slots(labels: list[str]) -> str:
+    return f"Tengo libre {_options(labels)}."
+
+
+def say_latest(labels: list[str]) -> str:
+    text = f"Lo más tarde que tengo es {spoken_slot(labels[0])}."
+    return text if len(labels) < 2 else f"{text} También {spoken_slot(labels[1])}."
+
+
+def say_no_match(labels: list[str]) -> str:
+    return f"Ese día no tengo lugar. Lo más cercano es {_options(labels)}."
+
+
+def say_requested_free(label: str) -> str:
+    return f"Sí, tengo libre {spoken_slot(label)}."
+
+
+def say_slot_gone(labels: list[str]) -> str:
+    """Lo que dice el agente cuando piden un horario que ya está apartado o tomado."""
+    nearest = " y ".join(spoken_slot(label) for label in labels[:2])
+    many = "Los más cercanos libres son" if len(labels) > 1 else "El más cercano libre es"
+    return f"Ese horario ya no está disponible. {many} {nearest}."
+
+
+def say_slot_missing(labels: list[str]) -> str:
+    return f"Ese horario no lo tenemos. Lo más cercano es {_options(labels)}."
+
+
+def say_held(label: str) -> str:
+    return f"¿Le queda {spoken_slot(label)}?"
+
+
+def say_confirmed(label: str) -> str:
+    return f"Listo, su cita queda {spoken_slot(label)}."
+
+
+_VOICEMAIL_REASON = {
+    "reschedule": "necesitamos cambiar su cita{when}",
+    "confirm": "queremos confirmar su cita{when}",
+    "notify": "tenemos un aviso sobre su cita{when}",
+}
+
+
+def voicemail_message(kind: str, business: str, person_name: str, original_label: str) -> str:
+    """Recado corto para el buzón: quién llama, qué pasa con la cita y que devuelva la llamada."""
+    when = ""
+    if original_label:
+        when = f" de {spoken_slot(original_label)}".replace(" de el ", " del ")
+    reason = _VOICEMAIL_REASON.get(kind, "le llamamos por su cita{when}").format(when=when)
+    hello = f"Hola, {person_name}." if person_name else "Hola."
+    callback = "Por favor devuélvanos la llamada. Gracias."
+    return f"{hello} Le llamamos de {business}: {reason}. {callback}"
+
+
+SAY_NO_SLOTS = "Ya no me quedan horarios disponibles."
+NEXT_NO_SLOTS = "Registra el resultado no_slot con lo que pidió la persona, despídete y cuelga."
+NEXT_OFFER = "Ofrece como máximo dos a la vez. Antes de proponer una, apártala con hold_slot."
+NEXT_REQUESTED_FREE = "Apártalo con hold_slot y, si lo acepta, confírmalo con confirm_slot."
+NEXT_ALTERNATIVES = "Ofrece estas dos opciones. Si acepta una, apártala con hold_slot."
+NEXT_HELD = "Si acepta, confírmalo con confirm_slot. Si no, ofrece otra opción."
+NEXT_GOODBYE = "Despídete en una frase y cuelga con end_call."
+NEXT_UNKNOWN_CODE = "Ese código no existe: usa solo códigos de las opciones que te dio el sistema."
+NEXT_ALREADY_CLOSED = "El resultado de esta llamada ya quedó registrado. Despídete y cuelga."
 FN_UNKNOWN_CALL = "No encontré esta llamada en el sistema."
-FN_OK = "Listo, quedó registrado."
 READER_NOT_CONFIGURED = "El lector no está configurado en el servidor (falta la llave)."
 VOICE_NOT_CONFIGURED = "El servicio de llamadas no está configurado."
 VOICE_BUSY = "No había líneas libres para llamar."

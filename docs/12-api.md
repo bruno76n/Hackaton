@@ -76,7 +76,7 @@ El estado completo. Es lo que el panel sondea cada 2 segundos.
   "slots": [{"id": "…", "starts_at": "…", "label": "jueves 17, 5:00 pm", "status": "taken"}],
   "counts": {"total": 12, "queued": 3, "calling": 4, "confirmed": 2, "rescheduled": 1, "...": 0},
   "summary_line": "De 12: 2 confirmadas, 1 movida…",
-  "events": [{"id": 41, "text": "Ana pasó al jueves 17, 5:00 pm", "at": "…"}],
+  "events": [{"id": 41, "text": "Movió su cita a jue 17, 5:00 pm", "person_id": "…", "at": "…"}],
   "next_cursor": 41
 }
 ```

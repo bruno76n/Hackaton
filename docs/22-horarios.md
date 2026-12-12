@@ -45,7 +45,7 @@ free ──hold──► held ──confirm──► taken
    libre.
 5. **Al confirmar**, en la misma transacción: el horario pasa a `taken`, la
    persona a `rescheduled` con `new_slot_id`, se liberan sus otros
-   apartados y se escribe el evento «Ana pasó al jueves 17, 5:00 pm».
+   apartados y se escribe el evento «Movió su cita a jue 17, 5:00 pm».
 6. **Al terminar la llamada**, se liberan los apartados de esa persona que
    no confirmó.
 7. **Nunca «leer y luego escribir».** Cada cambio es un solo `UPDATE ...
@@ -87,7 +87,20 @@ cumplan la regla 1, filtrados por la preferencia si se entiende. La
 preferencia se interpreta con reglas simples en `core/slots.py` (nombres de
 días, «hoy», «mañana», número de día, «temprano» = antes de 12, «tarde» =
 12 a 19, «noche» = después de 19). Si el filtro no deja nada, se regresan
-los más cercanos con el mensaje «No hay ese día; los más cercanos son…».
+los más cercanos con «Ese día no tengo lugar. Lo más cercano es…».
+
+**Hora exacta** (`time`, «¿no tiene el jueves a las 4?»): se buscan entre
+todos los horarios del encargo los que caen ese día (por `preference`) a esa
+hora (4 = 4:00 o 16:00). Si alguno está libre para la persona, se regresa
+solo ese. Si existe pero lo tiene otra persona, se responde «Ese horario ya
+no está disponible. Los más cercanos libres son…» con dos: el libre más
+cercano en tiempo y el más cercano de otro día (para que pueda elegir entre
+dos días), y queda el evento «Pidió jue 17, 4:00 pm, que ya estaba
+apartado». Si no existe, «Ese horario no lo tenemos» con los del mismo día.
+Lo mismo cuando falla `hold_slot` o `confirm_slot` porque otra persona ganó.
+
+**Lo más tarde** (`latest_first`): los libres que pasan el filtro, del más
+tarde al más temprano; el agente ofrece el primero.
 
 **Liberar vencidos** (barrido): `UPDATE slots SET status='free', held_by=NULL,
 held_until=NULL WHERE status='held' AND held_until < now()`.

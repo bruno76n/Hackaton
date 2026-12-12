@@ -141,8 +141,8 @@ async def test_llamada_completa(client, started_app):
     assert _person(task, "Persona 1")["duration_s"] == 42
     assert task["summary_line"] == "De 2: 1 confirmada, 1 movida."
     texts = [e["text"] for e in task["events"]]
-    assert texts[0] == "Llamando a Persona…"
-    assert f"Persona pasó al {offered[0]['label']}" in texts
+    assert texts[0] == "Llamando…"
+    assert any(t.startswith("Movió su cita a ") for t in texts)
     assert texts[-1] == "Listo: De 2: 1 confirmada, 1 movida."
     r = await client.get(f"/v1/tasks/{task['id']}/result.csv", headers=H)
     assert r.content.startswith("﻿".encode()) and "Movida" in r.text

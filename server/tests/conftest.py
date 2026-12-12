@@ -22,6 +22,10 @@ os.environ["ACCESS_CODES"] = f"prueba:{TEST_CODE},otro:{OTHER_CODE}"
 os.environ["TEST_PHONE_NUMBERS"] = TEST_PHONE
 os.environ["ALLOWED_DEMO_NUMBERS"] = "+523311113333,+523311114444"
 os.environ["DEMO_SAFE_MODE"] = "true"
+# La suite crea muchos encargos con el mismo código: sin tope diario en las pruebas.
+os.environ["MAX_TASKS_PER_CODE_PER_DAY"] = "100000"
+# Algunas pruebas dejan llamadas «en curso» en la base: que no llenen el tope global.
+os.environ["MAX_CONCURRENT_CALLS_GLOBAL"] = "100000"
 os.environ["FUNCTIONS_SECRET"] = "secreto-de-funciones"
 os.environ["RETELL_API_KEY"] = ""
 os.environ["CALLING_HOURS"] = "00:00-23:59"

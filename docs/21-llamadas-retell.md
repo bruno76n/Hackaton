@@ -52,9 +52,11 @@ Ajustar con lo que permita la documentación; valores pensados:
 | Webhook del agente | `https://<host>/retell/webhook` |
 | Funciones | Las de la tabla de abajo, más la de colgar (`end_call`) |
 
-**Mensaje de buzón** (con variables):
-> Hola, {{person_name}}. Le llamamos de {{business_name}} por su cita. Por
-> favor comuníquese con nosotros cuando pueda. Gracias.
+**Mensaje de buzón:** `{{voicemail_message}}`, una variable que el servidor
+arma en cada llamada según el encargo (`messages.voicemail_message`): quién
+llama, qué pasa con la cita y que devuelva la llamada. Por ejemplo:
+> Hola, Ana López. Le llamamos de Consultorio de la Dra. Ana Ruiz: necesitamos
+> cambiar su cita de hoy a las 10:00 am. Por favor devuélvanos la llamada. Gracias.
 
 ## Funciones durante la llamada
 
@@ -69,10 +71,21 @@ de 1. Sin «hablar mientras se ejecuta» (son instantáneas).
 
 | Función | Argumentos | Qué hace | Respuesta |
 |---|---|---|---|
-| `get_available_slots` | `preference` (texto, opcional: «el viernes», «temprano») | Hasta 3 horarios libres, filtrados por la preferencia si se puede | `{"slots": [{"code": "h7", "label": "jueves 17, 5:00 pm"}], "message": "..."}` |
-| `hold_slot` | `slot_code` | Aparta el horario para esta persona (ver [horarios](22-horarios.md)) | `{"ok": true, "label": "..."}` o `{"ok": false, "message": "Ese ya lo tomó alguien. Ofrece otro.", "alternatives": [...]}` |
-| `confirm_slot` | `slot_code` | Confirma el horario apartado; la persona queda `rescheduled` | `{"ok": true, "label": "..."}` o `{"ok": false, "message": "..."}` |
-| `record_outcome` | `outcome` (`confirmed`, `cancelled`, `notified`, `no_slot`, `wrong_person`, `do_not_call`, `other`), `note` (texto corto) | Cierra a la persona con ese resultado (salvo `rescheduled`, que lo cierra `confirm_slot`) | `{"ok": true}` |
+| `get_available_slots` | `preference` (texto, opcional: «el viernes», «temprano»), `time` (opcional, la hora exacta que pidió: `16:00`), `latest_first` (opcional, «lo más tarde que tenga») | Hasta 3 horarios libres, filtrados por la preferencia. Con `time`: si ese horario está libre lo regresa; si lo apartó o tomó otra persona, regresa los dos libres más cercanos | `{"slots": [{"code": "h7", "label": "jueves 17, 5:00 pm"}], "say": "Tengo libre …", "next": "…"}` |
+| `hold_slot` | `slot_code` | Aparta el horario para esta persona (ver [horarios](22-horarios.md)) | `{"ok": true, "code", "label", "say": "¿Le queda el jueves 17 a las 4:30 pm?", "next"}` o `{"ok": false, "say": "Ese horario ya no está disponible. Los más cercanos libres son …", "alternatives": [...], "next"}` |
+| `confirm_slot` | `slot_code` | Confirma el horario apartado; la persona queda `rescheduled` | `{"ok": true, "label", "say": "Listo, su cita queda …", "next"}` o `{"ok": false, "say", "alternatives", "next"}` |
+| `record_outcome` | `outcome` (`confirmed`, `cancelled`, `notified`, `no_slot`, `wrong_person`, `do_not_call`, `other`), `note` (texto corto) | Cierra a la persona con ese resultado (salvo `rescheduled`, que lo cierra `confirm_slot`) | `{"ok": true, "next": "Despídete…"}` |
+
+`say` es lo que el agente le dice a la persona (español natural, sin códigos);
+`next` es qué hacer después y no se lee en voz alta. Los textos viven en
+`core/messages.py`.
+
+**Eventos por persona** (con `person_id`, para la fila de «En vivo»; sin el
+nombre, porque la fila ya lo tiene, salvo «Contestó {nombre}», que el panel
+para agentes busca así): «Llamando…», «Contestó Ana López», «Le ofrecimos
+jue 17, 4:00 pm y jue 17, 4:30 pm», «Pidió jue 17, 4:00 pm, que ya estaba
+apartado», «Apartó jue 17, 4:30 pm», «Movió su cita a jue 17, 4:30 pm»,
+«Canceló su cita», «Contestó el buzón; le dejamos recado», «No contestó».
 
 Los horarios llevan un código corto por encargo (`h1`, `h2`…) para que el
 modelo no tenga que repetir ids largos. Ver `slots.code` en [datos](11-datos.md).
@@ -105,7 +118,7 @@ dispatch(task_id):
       si no hay → salir
       revisar límites → si no pasa, cerrar a la persona con el motivo
       call_id = voice.start_call(...)
-      guardar call_id; evento «Llamando a Ana…»
+      guardar call_id; evento «Llamando…»
       si start_call falla → persona 'failed' con el error; seguir
 ```
 
@@ -120,8 +133,8 @@ responde que se llegó al límite de simultáneas, la persona regresa a
 2. Guardar en `calls_log`; si ese `call_id` + evento ya estaba, responder
    `204` y no hacer nada más.
 3. Según el evento:
-   - **Llamada iniciada:** evento «Ana contestó» solo si la documentación
-     dice que significa que contestó; si no, ignorarlo.
+   - **Llamada iniciada:** Retell solo la manda cuando conecta: se guarda
+     `call_started_at` y el evento «Contestó Ana López».
    - **Llamada terminada:** guardar `ended_reason`, `duration_s`,
      `recording_url`. Si la persona sigue en `calling`, cerrarla según el
      motivo (tabla abajo). Liberar sus horarios apartados que no confirmó.

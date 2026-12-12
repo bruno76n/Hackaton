@@ -31,10 +31,8 @@ LANGUAGE = "es-419"  # español latinoamericano (la lista de Retell no trae es-M
 FUNCTION_TIMEOUT_MS = 8000
 MAX_CALL_MS = 3 * 60 * 1000
 SILENCE_MS = 20 * 1000
-VOICEMAIL_TEXT = (
-    "Hola, {{person_name}}. Le llamamos de {{business_name}} por su cita. "
-    "Por favor comuníquese con nosotros cuando pueda. Gracias."
-)
+# El recado lo arma el servidor en cada llamada (variable dinámica, según el encargo).
+VOICEMAIL_TEXT = "{{voicemail_message}}"
 SUMMARY_PROMPT = (
     "Resume la llamada en una o dos frases cortas en español de México: qué se acordó "
     "con la persona y cualquier cosa que pidió o preguntó."
@@ -72,14 +70,25 @@ def tools(settings: Settings) -> list[dict]:
             settings,
             "get_available_slots",
             "Get up to 3 free appointment slots for this call. Optional `preference` in the "
-            'caller\'s words, like "viernes" or "temprano". Returns codes and labels in Spanish.',
+            'caller\'s words, like "viernes" or "temprano". If the caller asks for an exact '
+            "time, pass it in `time` (with the day in `preference`): the answer says if it is "
+            'free or gives the two nearest. For "lo más tarde", set `latest_first`. Returns '
+            "codes, labels, `say` (what to tell the caller) and `next` (what to do).",
             {
                 "type": "object",
                 "properties": {
                     "preference": {
                         "type": "string",
-                        "description": "What the caller prefers, in their words. Optional.",
-                    }
+                        "description": "Day or part of day the caller wants, in their words.",
+                    },
+                    "time": {
+                        "type": "string",
+                        "description": "Exact time the caller asked for, 24-hour, like 16:00.",
+                    },
+                    "latest_first": {
+                        "type": "boolean",
+                        "description": "True when the caller wants the latest time available.",
+                    },
                 },
             },
         ),
@@ -87,7 +96,7 @@ def tools(settings: Settings) -> list[dict]:
             settings,
             "hold_slot",
             "Reserve a slot for this caller before proposing it. Takes `slot_code`. If it "
-            "fails, offer one of the alternatives returned.",
+            "fails, tell the caller what `say` says and offer the alternatives returned.",
             {"type": "object", "properties": {"slot_code": code}, "required": ["slot_code"]},
         ),
         _custom_tool(

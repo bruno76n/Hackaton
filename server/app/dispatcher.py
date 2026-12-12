@@ -144,7 +144,7 @@ async def _launch_next(task_id: UUID, settings: Settings, voice: VoiceProvider |
         await close_person(person, "failed", messages.VOICE_CALL_FAILED)
         return True
     await repo.set_call_id(person["id"], call_id)
-    await repo.add_event(task_id, "call_started", messages.ev_calling(person["name"]), person["id"])
+    await repo.add_event(task_id, "call_started", messages.EV_CALLING, person["id"])
     return True
 
 
@@ -152,21 +152,25 @@ def call_variables(task: dict, person: dict, settings: Settings, now: datetime) 
     """Variables dinámicas del agente de voz (solo texto). Ver docs/21-llamadas-retell.md."""
     tz = settings.business_tz
     original = person["original_at"]
+    original_label = slots.moment_label(original, tz, now) if original else ""
     return {
         "business_name": task["business_name"],
         "person_name": person["name"],
-        "original_label": slots.moment_label(original, tz, now) if original else "",
+        "original_label": original_label,
         "kind": task["kind"],
         "goal_summary": task["goal_summary"],
         "agent_instructions": task["agent_instructions"],
         "today_label": slots.today_label(now, tz),
+        "voicemail_message": messages.voicemail_message(
+            task["kind"], task["business_name"], person["name"], original_label
+        ),
     }
 
 
 # ---------- Cerrar personas y encargos ----------
 
 
-async def close_person(person: dict, status: str, note: str = "", slot_label: str = "") -> bool:
+async def close_person(person: dict, status: str, note: str = "") -> bool:
     """Estado final una sola vez, con su evento. Regresa False si ya tenía resultado."""
     closed = await repo.close_person(person["id"], status, note)
     if closed is None:
@@ -174,7 +178,7 @@ async def close_person(person: dict, status: str, note: str = "", slot_label: st
     await repo.release_holds(person["id"])
     if status == "do_not_call":
         await repo.add_do_not_call(person["phone_e164"])
-    text = messages.ev_outcome(status, person["name"], note=note, slot_label=slot_label)
+    text = messages.ev_outcome(status, note=note)
     await repo.add_event(person["task_id"], outcomes.event_kind(status), text, person["id"])
     return True
 

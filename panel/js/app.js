@@ -51,6 +51,7 @@ const state = {
 }
 
 const poller = createPoller(refresh, {
+  fast: () => state.task?.status === 'calling', // «En vivo» sondea cada segundo
   onOffline: (on) => {
     offline.hidden = !on
   },

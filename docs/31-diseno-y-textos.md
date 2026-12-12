@@ -116,20 +116,9 @@ interfaz (se dice «la llamada», «Ronda»).
 | `no_answer` | No contestó |
 | `failed` | No se pudo llamar |
 
-**Eventos** (`{nombre}` es el primer nombre)
-- «Llamando a {nombre}…»
-- «{nombre} confirmó su cita»
-- «{nombre} pasó al {horario}»
-- «{nombre} canceló su cita»
-- «{nombre} recibió el aviso»
-- «{nombre} no encontró horario: {nota}»
-- «Contestó otra persona por {nombre}; se dejó recado»
-- «{nombre} pidió que no le llamen»
-- «{nombre}: {nota}»
-- «{nombre} no contestó · se dejó recado en buzón»
-- «{nombre} no contestó»
-- «No se pudo llamar a {nombre}»
-- «Listo: {resumen}»
+**Eventos:** la lista vigente está en [21-llamadas-retell.md](21-llamadas-retell.md)
+(«Eventos por persona»): van sin el nombre, porque la fila de «En vivo» ya lo
+tiene, salvo «Contestó {nombre completo}». El de toda la ronda: «Listo: {resumen}».
 
 **Resumen** (solo las partes que no sean cero, en este orden)
 «De {total}: {n} confirmadas, {n} movidas, {n} avisadas, {n} cancelaron,
