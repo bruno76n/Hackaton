@@ -20,6 +20,7 @@ Una línea por parte terminada: fecha · fase · qué se hizo · commit.
 - 2026-12-11 · F6 · Sin llaves: `scripts/probar-servidor.sh` (revisa un servidor desplegado sin llamar: salud, código, CORS del panel, MCP y host del panel; probado contra el simulador), `scripts/foto-agenda.mjs` (la foto de libreta para el video desde un CSV, para ponerle los números del demo) y el guion del video en `docs/80`.
 - 2026-12-12 · — · Para seguir en local: el simulador pasó del espacio temporal de la sesión al repositorio (`scripts/simulador/`: servidor con voz simulada, Deska falsos, recorridos del panel, del MCP y del panel para agentes, revisión del manifiesto, `arrancar.sh`), con Playwright local o global (`scripts/playwright.mjs`, `scripts/package.json`). Probados desde el repo: los cuatro recorridos en verde. Nueva guía `docs/66-local.md`, `CLAUDE.md` distingue nube y local, ESTADO con «Para seguir (en orden)». Corregido el nombre del repositorio (`bruno76n/Hackaton`) en `docs/60` y `docs/65`.
 - 2026-12-12 · — · En la Mac, sistema real: Railway (`ronda-demo.up.railway.app`, versión 6c9d8d3) pasa `scripts/probar-servidor.sh` completo (corregido para el bash 3.2 de la Mac). `setup_retell`: LLM `llm_06e812dbda987da505de278b116f`, agente `agent_b69fff82c12da141a52740a487`, voz `11labs-Gaby`; número de Telnyx importado (termina en 0564) con TCP y `sip.telnyx.com`, `X-Telnyx-Username` en cada llamada. Lector real probado en local con `agenda-ejemplo.png`: 8 de 8 filas bien. En Railway el lector y la llamada esperan variables (ver «Falta de Bruno»).
+- 2026-12-12 · — · Railway con variables nuevas (versión 4806645): lector real con `agenda-ejemplo.png` por la API, 8 de 8 filas bien (nombres, teléfonos, horas, motivos; marca a Pedro incompleto, a Diego sin teléfono y a Lucía repetida), 12 horarios. La llamada real no salió: el encargo por MCP con el número de Bruno sigue marcando `not_allowed_in_safe_mode`, así que el `TEST_PHONE_NUMBERS` de Railway no trae ese número (el de `server/.env` sí). Encargos de prueba cancelados; no se llamó a nadie.
 
 ## Decisiones por revisar
 
@@ -63,7 +64,8 @@ Lo que solo Bruno puede dar. Se tacha cuando llega.
 - [x] `ACCESS_CODES`
 - [x] `PUBLIC_BASE_URL` en Railway igual al dominio público (lo usan Retell y el MCP)
 - [ ] Deska instalado para cargar los paneles (2.9.0 o posterior para «Ronda para agentes»)
-- [ ] En Railway: `RONDA_ANTHROPIC_API_KEY` (el lector responde «falta la llave»), tu número en `TEST_PHONE_NUMBERS` (sale `not_allowed_in_safe_mode`), `RETELL_LLM_ID`, `RETELL_AGENT_ID` y `RETELL_VOICE_ID=11labs-Gaby`; luego redeploy
+- [x] En Railway: `RONDA_ANTHROPIC_API_KEY`, `RETELL_LLM_ID`, `RETELL_AGENT_ID` y `RETELL_VOICE_ID`
+- [ ] En Railway: el número de Bruno en `TEST_PHONE_NUMBERS` (sigue saliendo `not_allowed_in_safe_mode`)
 
 ## Llamadas reales hechas
 
