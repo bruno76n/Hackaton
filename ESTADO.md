@@ -4,7 +4,7 @@
 
 **Fase en curso:** Cierre (12 de diciembre de 2026). Rediseño v2 y los seis
 trabajos del cierre hechos, probados con el simulador y en Railway. **Todo lo
-que falta es de Bruno:** variables de Railway para el video, `setup_retell`,
+que falta es de Bruno:** variables de Railway para el video,
 la familia del video, cargar y enviar los paneles, ensayo y grabación.
 
 ## Cierre: qué quedó
@@ -17,6 +17,9 @@ la familia del video, cargar y enviar los paneles, ensayo y grabación.
 - **W4:** `README.md` y `ENTREGA.md` (textos del formulario y de la revisión de Deska).
 - **W5:** «Ronda para agentes» con la identidad nueva y `panel-agents/COMO-USAR.md` para grabar.
 - **W6:** revisión con ojos nuevos; arreglados los dos puntos que bloqueaban el video.
+- **Después:** `setup_retell` corrido; la web abre en claro; el evento al conectar
+  dice «Entró la llamada»; el MCP acepta el código en la dirección
+  (`/mcp/<código>`) y ya está conectado en Claude Code y en Claude.ai.
 
 ## Falta de Bruno (en orden)
 
@@ -24,15 +27,12 @@ la familia del video, cargar y enviar los paneles, ensayo y grabación.
    `MAX_CONCURRENT_CALLS` si son más de 5, un código para jueces en
    `ACCESS_CODES` (y pegarlo en `ENTREGA.md`), `CALLING_HOURS` que cubra la
    hora de grabación.
-2. `cd server && uv run python -m app.voice.setup_retell` (sube el prompt y las
-   funciones nuevas de W2; no llama).
-3. Copiar `referencias/ejemplos/familia.ejemplo.csv` a `familia.local.csv`,
+2. Copiar `referencias/ejemplos/familia.ejemplo.csv` a `familia.local.csv`,
    poner los números reales, correr `preparar-video.mjs` y mandar los WhatsApp.
-4. Cargar `panel/` y `panel-agents/` en Deska («Cargar una carpeta»), probarlos
+3. Cargar `panel/` y `panel-agents/` en Deska («Cargar una carpeta»), probarlos
    en claro y oscuro y enviarlos a revisión con los textos de `ENTREGA.md`.
-5. Conectar el MCP en Claude Code (comando en `panel-agents/COMO-USAR.md`).
-6. Ensayo con 2 números y toma completa según `docs/81-ensayo.md`.
-7. Al final: regresar el número de Telnyx a la conexión de Dialmoose.
+4. Ensayo con 2 números y toma completa según `docs/81-ensayo.md`.
+5. Al final: regresar el número de Telnyx a la conexión de Dialmoose.
 
 ## Fases
 
