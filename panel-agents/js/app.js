@@ -11,6 +11,18 @@ import { render } from './views.js'
 
 const READS = new Set(['read_approval', 'read_task'])
 
+// Tema de Ronda v2 (claro u oscuro) según el de Deska: por el modo que da Deska
+// o, si no lo da, por qué tan oscuro es el token --deska-bg.
+function themeOf(theme) {
+  if (theme?.mode === 'dark' || theme?.mode === 'light') return theme.mode
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--deska-bg')
+  const rgb = bg.match(/\d+(\.\d+)?/g)?.slice(0, 3).map(Number)
+  if (!rgb || rgb.length < 3) return 'light'
+  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2] < 128 ? 'dark' : 'light'
+}
+const applyTheme = (theme) => (document.documentElement.dataset.theme = themeOf(theme))
+applyTheme()
+
 const root = document.getElementById('app')
 const mcpOff = document.getElementById('mcp-off')
 mcpOff.textContent = T.mcpOff
@@ -87,7 +99,7 @@ function setTitle(current) {
   const text = (
     current.stage === 'empty'
       ? init.panel.name
-      : `${T.titles[current.stage]}${current.business_name ? ` · ${current.business_name}` : ''}`
+      : `${T.titles[current.stage]}${current.business_name ? `, ${current.business_name}` : ''}`
   ).slice(0, 60)
   if (text === title) return
   title = text
@@ -95,4 +107,11 @@ function setTitle(current) {
 }
 
 init = await deska.ready()
+applyTheme(init.theme)
+// Si esta versión de Deska no tiene el evento «theme», se vuelve a revisar el
+// token --deska-bg cada vez que el panel vuelve a verse.
+try {
+  deska.on('theme', applyTheme)
+} catch {}
+deska.on('visibility', ({ visible }) => visible && applyTheme(deska.theme))
 paint(await board.load())

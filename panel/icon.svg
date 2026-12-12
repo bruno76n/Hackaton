@@ -1,17 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Ícono de Ronda: un círculo de puntos (la ronda de llamadas) alrededor de una onda de voz. -->
-  <rect width="64" height="64" rx="14" fill="#7c3aed"/>
-  <g fill="#ffffff">
-    <circle cx="32" cy="12" r="3.2"/>
-    <circle cx="46.1" cy="17.9" r="3.2"/>
-    <circle cx="52" cy="32" r="3.2"/>
-    <circle cx="46.1" cy="46.1" r="3.2"/>
-    <circle cx="32" cy="52" r="3.2"/>
-    <circle cx="17.9" cy="46.1" r="3.2"/>
-    <circle cx="12" cy="32" r="3.2"/>
-    <circle cx="17.9" cy="17.9" r="3.2"/>
-    <rect x="23" y="27" width="4" height="10" rx="2"/>
-    <rect x="30" y="22" width="4" height="20" rx="2"/>
-    <rect x="37" y="26" width="4" height="12" rx="2"/>
-  </g>
+  <!-- Ícono de Ronda: la «r» de la marca, en tinta, sobre un trazo de marcatextos
+       amarillo inclinado. Todo son trazos; sin letras ni archivos externos. -->
+  <path d="M15 43C22 40.6 34 39.2 50 38.6" fill="none" stroke="#FFE53B" stroke-width="19" stroke-linecap="round"/>
+  <path d="M25 48V19.5" fill="none" stroke="#131B3B" stroke-width="8.5" stroke-linecap="round"/>
+  <path d="M25.3 31.5C27.2 23.6 33 19.6 42 20" fill="none" stroke="#131B3B" stroke-width="8.5" stroke-linecap="round"/>
 </svg>

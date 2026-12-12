@@ -1,16 +1,17 @@
 // Las pantallas del tablero, una por etapa: vacío, «Por aprobar», «Aprobada»
 // y la lista en vivo (que también es el resultado). Cada una se pinta completa
 // desde el tablero guardado; aquí no se guarda nada, solo se llama a lo que
-// manda `ctx` (quitar, aprobar, deshacer).
+// manda `ctx` (quitar, aprobar, deshacer). El lenguaje visual es el de Ronda v2
+// (docs/32-diseno.md): filas con renglones y el marcatextos según el estado.
 
 import { callablePeople } from './board.js'
 import { T } from './texts.js'
-import { confirmDialog, h, pill } from './ui.js'
+import { confirmInline, h, markOf, marked, setMark, tickBox, wave } from './ui.js'
 
 const NO_ANSWER = new Set(['no_answer', 'voicemail'])
 const PENDING = new Set(['queued', 'calling', 'excluded'])
 
-/** Estados de la última pintura, para animar solo las filas que cambiaron. */
+/** Estados de la última pintura, para que el marcatextos barra solo en las filas que cambiaron. */
 let lastStatus = new Map()
 
 export function render(board, ctx) {
@@ -27,30 +28,48 @@ function empty(ctx) {
   return h(
     'section',
     { class: 'screen narrow' },
-    h('h1', {}, T.empty.title),
+    h('h1', { class: 'h1' }, T.empty.title),
     ctx.permissionOff ? h('p', { class: 'notice warn' }, T.noPermission) : null,
     h('p', { class: 'lead' }, T.empty.lead),
-    h('p', { class: 'muted' }, T.empty.example),
+    h('p', { class: 'fine example' }, T.empty.example),
     ctx.hasPrevious
-      ? h('div', { class: 'actions start' }, h('button', { class: 'button', type: 'button', onclick: ctx.undo }, T.empty.undo))
+      ? h('div', { class: 'actions' }, h('button', { class: 'btn ghost', type: 'button', onclick: ctx.undo }, T.empty.undo))
       : null,
   )
 }
 
 function heading(title, board) {
   return h(
-    'div',
-    { class: 'title-row' },
-    h('h1', {}, title),
-    h('span', { class: 'muted' }, [board.business_name, board.goal_summary].filter(Boolean).join(' · ')),
+    'header',
+    { class: 'title' },
+    h('h1', { class: 'h1' }, title),
+    board.business_name || board.goal_summary
+      ? h(
+          'p',
+          { class: 'lead' },
+          board.business_name ? h('b', {}, board.business_name) : null,
+          board.business_name && board.goal_summary ? '. ' : null,
+          board.goal_summary,
+        )
+      : null,
   )
+}
+
+/** El nombre con su marca; si el estado cambió desde la última pintura, el color nuevo barre. */
+function nameOf(p, board) {
+  const mark = markOf(p, board.excluded)
+  const before = lastStatus.get(p.position)
+  if (before === undefined || before === p.status) return marked(p.name || '—', mark)
+  const host = marked(p.name || '—', markOf({ ...p, status: before }, board.excluded))
+  setMark(host, mark)
+  return host
 }
 
 function review(board, ctx) {
   const n = callablePeople(board).length
 
-  async function approve() {
-    const ok = await confirmDialog({ text: T.review.confirm(n), yes: T.review.confirmYes, no: T.review.confirmNo })
+  async function approve(e) {
+    const ok = await confirmInline(e.currentTarget, { text: T.review.confirm(n), yes: T.review.confirmYes, no: T.review.confirmNo })
     if (ok) ctx.approve()
   }
 
@@ -59,21 +78,25 @@ function review(board, ctx) {
     const left = Boolean(issue) || board.excluded.includes(p.position)
     return h(
       'tr',
-      { class: left ? 'left-out' : '' },
+      { class: left ? 'off' : '' },
       h(
         'td',
         { class: 'col-check' },
-        h('input', {
-          type: 'checkbox',
+        tickBox({
           checked: !left,
           disabled: Boolean(issue),
           'aria-label': `${T.review.columns.include}: ${p.name}`,
           onchange: () => ctx.toggle(p.position),
         }),
       ),
-      h('td', {}, h('span', { class: 'cell-name' }, p.name || '—'), issue ? h('span', { class: 'issue' }, issue) : null),
-      h('td', {}, p.phone_display),
-      h('td', { class: 'muted' }, p.original_label),
+      h(
+        'td',
+        { class: 'col-name' },
+        marked(p.name || '—', issue ? '' : markOf(p, board.excluded)),
+        issue ? h('span', { class: 'issue' }, marked(issue, 'p', { className: 'why' })) : null,
+      ),
+      h('td', { class: 'col-at' }, p.original_label),
+      h('td', { class: 'col-ph' }, p.phone_display),
     )
   })
 
@@ -81,20 +104,20 @@ function review(board, ctx) {
     'section',
     { class: 'screen' },
     heading(T.review.title, board),
-    h('p', { class: 'lead' }, T.review.lead),
+    h('p', { class: 'fine' }, T.review.lead),
     h(
       'table',
-      { class: 'table' },
+      { class: 'plist' },
       h(
         'thead',
         {},
         h(
           'tr',
           {},
-          h('th', { class: 'col-check' }, T.review.columns.include),
+          h('th', { class: 'col-check' }, h('span', { class: 'visually-hidden' }, T.review.columns.include)),
           h('th', {}, T.review.columns.name),
-          h('th', {}, T.review.columns.phone),
-          h('th', {}, T.review.columns.at),
+          h('th', { class: 'col-at' }, T.review.columns.at),
+          h('th', { class: 'col-ph' }, T.review.columns.phone),
         ),
       ),
       h('tbody', {}, rows),
@@ -103,15 +126,15 @@ function review(board, ctx) {
       ? h(
           'section',
           { class: 'block' },
-          h('h2', {}, T.review.slots),
-          h('ul', { class: 'slots' }, board.slots.map((label) => h('li', { class: 'slot' }, label))),
+          h('h2', { class: 'h2' }, T.review.slots),
+          h('ul', { class: 'chips' }, board.slots.map((label) => h('li', { class: 'chip' }, label))),
         )
       : null,
     h(
       'div',
-      { class: 'actions spread' },
-      ctx.hasPrevious ? h('button', { class: 'button quiet', type: 'button', onclick: ctx.undo }, T.undo) : h('span'),
-      h('button', { class: 'button primary', type: 'button', disabled: n === 0, onclick: approve }, T.review.approve(n)),
+      { class: 'bar' },
+      ctx.hasPrevious ? h('button', { class: 'btn ghost', type: 'button', onclick: ctx.undo }, T.undo) : null,
+      h('button', { class: 'btn primary', type: 'button', disabled: n === 0, onclick: approve }, T.review.approve(n)),
     ),
   )
 }
@@ -123,12 +146,8 @@ function approved(board, ctx) {
     { class: 'screen' },
     heading(T.approved.title, board),
     h('p', { class: 'notice good' }, T.approved.lead(n), ctx.offered ? h('span', { class: 'hint' }, T.approved.offered) : null),
-    peopleList(callablePeople(board)),
-    h(
-      'div',
-      { class: 'actions start' },
-      h('button', { class: 'button quiet', type: 'button', onclick: ctx.unapprove }, T.approved.undo),
-    ),
+    peopleList(callablePeople(board), board),
+    h('div', { class: 'actions' }, h('button', { class: 'btn ghost', type: 'button', onclick: ctx.unapprove }, T.approved.undo)),
   )
 }
 
@@ -140,48 +159,40 @@ function live(board) {
   const waiting = count((s) => s === 'queued')
   const title = board.stage === 'done' ? T.live.done : board.stage === 'cancelled' ? T.live.cancelled : T.live.title
   const shown = board.people.filter((p) => p.status !== 'excluded')
+  const tally = [
+    board.stage === 'calling' ? T.live.calling(calling) : null,
+    T.live.finished(finished),
+    T.live.noAnswer(noAnswer),
+    waiting ? T.live.waiting(waiting) : null,
+  ].filter(Boolean)
 
   return h(
     'section',
     { class: 'screen' },
     heading(title, board),
     board.summary_line ? h('p', { class: 'summary' }, board.summary_line) : null,
-    h(
-      'div',
-      { class: 'counters' },
-      board.stage === 'calling' ? counter(T.live.calling(calling), 'active') : null,
-      counter(T.live.finished(finished), 'good'),
-      counter(T.live.noAnswer(noAnswer), 'warn'),
-      waiting ? counter(T.live.waiting(waiting), 'idle') : null,
-    ),
-    peopleList(shown),
-    board.events.length ? h('h2', {}, T.live.events) : null,
+    h('p', { class: 'tally' }, `${tally.join(', ')}.`),
+    peopleList(shown, board),
+    board.events.length ? h('h2', { class: 'h2 events-h' }, T.live.events) : null,
     board.events.length ? h('ol', { class: 'events' }, board.events.map((text) => h('li', {}, text))) : null,
   )
 }
 
-function peopleList(people) {
+function peopleList(people, board) {
   return h(
     'ul',
-    { class: 'people' },
+    { class: 'calls' },
     people.map((p) => {
-      const changed = lastStatus.size > 0 && lastStatus.get(p.position) !== p.status
+      const label = T.status[p.status] ?? p.status
       return h(
         'li',
-        { class: `person ${p.status}${changed ? ' enter' : ''}` },
-        h(
-          'div',
-          { class: 'person-main' },
-          h('span', { class: 'person-name' }, p.name || '—'),
-          h('span', { class: 'person-phone' }, p.phone_display),
-        ),
-        pill(p.status, T.status[p.status] ?? p.status),
-        h('span', { class: 'person-outcome' }, p.detail),
+        { class: `call${PENDING.has(p.status) ? '' : ' fin'}`, 'data-st': p.status },
+        h('div', { class: 'c-name' }, nameOf(p, board), h('span', { class: 'ph' }, p.phone_display)),
+        p.status === 'calling'
+          ? h('div', { class: 'c-state' }, wave(), h('span', { class: 'c-label' }, label))
+          : h('div', { class: 'c-res' }, label, p.detail ? h('small', {}, p.detail) : null),
+        p.status === 'calling' && p.detail ? h('p', { class: 'c-line' }, p.detail) : null,
       )
     }),
   )
-}
-
-function counter(text, tone) {
-  return h('span', { class: `counter ${tone}` }, text)
 }

@@ -1,5 +1,8 @@
 # Diseño y textos
 
+> **Todo lo visual vive ahora en [32-diseno.md](32-diseno.md)** (diseño v2, app web y
+> panel). Lo de abajo sigue valiendo solo para textos que 32 no cambie.
+
 > **Qué cubre:** el estilo visual del panel y todos sus textos.
 > **Se construye en:** F3 y F4.
 > **Se conecta con:** [panel de Deska](30-panel-deska.md), [flujo](03-flujo.md)

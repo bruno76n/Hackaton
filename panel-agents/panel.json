@@ -2,11 +2,11 @@
   "schema": 1,
   "id": "ronda-agentes",
   "name": "Ronda para agentes",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Tu agente pone aquí la lista de Ronda para que la apruebes y la va llenando con lo que contestó cada persona.",
   "author": "Bruno Ortiz",
   "icon": "icon.svg",
-  "color": "#7c3aed",
+  "color": "#FFE53B",
   "category": "productivity",
   "permissions": [
     "agent"
