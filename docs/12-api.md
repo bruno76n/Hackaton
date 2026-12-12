@@ -126,6 +126,24 @@ en curso terminan solas.
 La lista resuelta en CSV (UTF-8 con BOM para que Excel lea los acentos):
 nombre, teléfono, cita original, resultado, horario nuevo, nota, resumen.
 
+### `GET /v1/tasks/{id}/result.ics`
+Las citas movidas en un archivo de calendario (RFC 5545) para «Agregar a mi
+calendario». Misma autorización y CORS que `result.csv`.
+- Un `VEVENT` por cada persona con horario nuevo (`new_slot_id`); quien solo
+  confirmó no lleva evento (su cita ya está en la agenda).
+- `SUMMARY`: `Cita: Ana López`. `DTSTART` y `DTEND` en UTC (`…Z`): el inicio
+  del horario y `slot_minutes` después.
+- `DESCRIPTION`: `Movida desde el sábado 12 de diciembre, 10:00 am. Tel. 33
+  1234 5678. Limpieza. Agendada por Ronda.` (la cita original con fecha
+  completa, no «hoy», porque el evento se lee otro día; la nota si la hay).
+- `UID`: `<person_id>@ronda`; `DTSTAMP`: ahora; `X-WR-CALNAME`: el nombre del
+  negocio (o `Ronda`).
+- Líneas en CRLF, plegadas a 75 octetos sin partir caracteres UTF-8, con `\ ;
+  ,` y saltos de línea escapados.
+- `Content-Type: text/calendar; charset=utf-8`,
+  `Content-Disposition: attachment; filename="citas-movidas.ics"`.
+- Sin citas movidas: `404` con `not_found` (el panel no muestra el botón).
+
 ## Retell → servidor
 
 Detalle en [llamadas con Retell](21-llamadas-retell.md).

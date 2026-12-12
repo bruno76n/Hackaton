@@ -75,4 +75,5 @@ export const api = {
     request('POST', `${task(id)}/approve`, { json: { confirm_count: confirmCount } }),
   cancel: (id) => request('POST', `${task(id)}/cancel`),
   resultCsv: (id) => request('GET', `${task(id)}/result.csv`, { blob: true }),
+  resultIcs: (id) => request('GET', `${task(id)}/result.ics`, { blob: true }),
 }

@@ -1,5 +1,6 @@
-// Pantalla «Lista trabajada» (docs/32-diseno.md): «Nueva ronda» y «Guardar lista»
-// (el CSV del servidor con deska.files.save; en la web el SDK lo descarga), lo
+// Pantalla «Lista trabajada» (docs/32-diseno.md): «Nueva ronda», «Guardar lista»
+// (el CSV del servidor con deska.files.save; en la web el SDK lo descarga) y, si
+// alguien quedó con horario nuevo, «Agregar a mi calendario» (el .ics), lo
 // que pediste, la frase de resumen y los tres grupos: «Te tocan a ti», «Listos»
 // (se despliega la llamada de cada persona) y «Sin respuesta». Puede seguir
 // llegando update(task) mientras terminan las llamadas tras detener.
@@ -15,20 +16,35 @@ export function mount(root, ctx) {
   const error = h('p', { class: 'err', role: 'alert' })
   const saveLabel = h('span', {}, T.result.save)
   const saveButton = h('button', { class: 'btn primary', type: 'button', onclick: saveList }, icon('dl'), saveLabel)
+  const calendarButton = h('button', { class: 'btn ghost', type: 'button', onclick: saveCalendar }, icon('cal'), T.result.calendar)
+  const actions = h('div', { class: 'res-actions' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => ctx.goNew() }, T.result.newRound), saveButton)
   const painted = new Map() // id de persona → marca ya pintada (para barrer solo lo que cambió)
   const open = new Set() // personas de «Listos» desplegadas
 
-  async function saveList() {
+  /** Baja un archivo del servidor y lo guarda con el SDK; regresa si quedó guardado. */
+  async function saveFile(button, download, fileName) {
     error.textContent = ''
-    saveButton.disabled = true
+    button.disabled = true
     try {
-      const blob = await api.resultCsv(ctx.task.id)
-      if (await deska.files.save(blob, T.result.fileName)) saveLabel.textContent = T.result.saved
+      return await deska.files.save(await download(ctx.task.id), fileName)
     } catch (err) {
       error.textContent = err.code === 'not_focused' ? T.result.saveFocus : err.message ?? T.errors.server
+      return false
     } finally {
-      saveButton.disabled = false
+      button.disabled = false
     }
+  }
+
+  async function saveList() {
+    if (await saveFile(saveButton, api.resultCsv, T.result.fileName)) saveLabel.textContent = T.result.saved
+  }
+
+  let calendarTimer = 0
+  async function saveCalendar() {
+    if (!(await saveFile(calendarButton, api.resultIcs, T.result.calendarFileName))) return
+    calendarButton.textContent = T.result.calendarSaved
+    clearTimeout(calendarTimer)
+    calendarTimer = setTimeout(() => clear(calendarButton, icon('cal'), T.result.calendar), 3000)
   }
 
   /** Nombre con su marca: al montar ya puesta; si cambió desde el último pintado, con barrido. */
@@ -100,6 +116,9 @@ export function mount(root, ctx) {
     const key = JSON.stringify([task.people, task.summary_line, ctx.events.length])
     if (key === lastPaint) return
     lastPaint = key
+    // «Agregar a mi calendario» solo si alguien quedó con horario nuevo (si no, no hay .ics).
+    if (task.people.some((p) => p.new_slot_label)) actions.append(calendarButton)
+    else calendarButton.remove()
     quote.textContent = T.result.asked(task.request_text)
     lead.textContent = task.summary_line
     const of = (g) => task.people.filter((p) => groupOf(p) === g)
@@ -121,12 +140,7 @@ export function mount(root, ctx) {
     h(
       'section',
       { class: 'scr result' },
-      h(
-        'div',
-        { class: 'res-top' },
-        h('h1', { class: 'h1' }, T.result.title),
-        h('div', { class: 'res-actions' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => ctx.goNew() }, T.result.newRound), saveButton),
-      ),
+      h('div', { class: 'res-top' }, h('h1', { class: 'h1' }, T.result.title), actions),
       error,
       quote,
       lead,

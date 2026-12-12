@@ -321,8 +321,8 @@ button.rr:hover{background:color-mix(in srgb,var(--side) 70%,transparent)}
   .rr .old,.colh .o{display:none}
   .yrow{grid-template-columns:1fr;gap:6px}
   .yrow .act{justify-content:flex-start}
-  .res-actions{width:100%}
-  .res-actions .btn{flex:1}
+  .res-actions{width:100%;flex-wrap:wrap}
+  .res-actions .btn{flex:1 1 100%}
   .sheet-r{position:absolute;inset:0;z-index:20;background:color-mix(in srgb,var(--ink) 30%,transparent)}
   .app.sheet-open .sheet-r{display:block}
   .sheet-r .in{position:absolute;inset:0 0 auto 0;background:var(--sheet);border-bottom:1px solid var(--rule);padding:14px 12px 16px}
@@ -366,8 +366,8 @@ button.rr:hover{background:color-mix(in srgb,var(--side) 70%,transparent)}
   html.is-deska .rr .old,html.is-deska .colh .o{display:none}
   html.is-deska .yrow{grid-template-columns:1fr;gap:6px}
   html.is-deska .yrow .act{justify-content:flex-start}
-  html.is-deska .res-actions{width:100%}
-  html.is-deska .res-actions .btn{flex:1}
+  html.is-deska .res-actions{width:100%;flex-wrap:wrap}
+  html.is-deska .res-actions .btn{flex:1 1 100%}
   html.is-deska .sheet-r{position:absolute;inset:0;z-index:20;background:color-mix(in srgb,var(--ink) 30%,transparent)}
   html.is-deska .app.sheet-open .sheet-r{display:block}
   html.is-deska .sheet-r .in{position:absolute;inset:0 0 auto 0;background:var(--sheet);border-bottom:1px solid var(--rule);padding:14px 12px 16px}

@@ -1,4 +1,4 @@
-"""Endpoints del panel para encargos: crear, ver (sondeo), editar, aprobar, cancelar y CSV.
+"""Endpoints del panel para encargos: crear, ver (sondeo), editar, aprobar, cancelar, CSV e .ics.
 
 Es la puerta: valida, llama a lo de abajo y arma la respuesta. Las etiquetas en
 español (estados, horas, teléfonos) salen ya listas para que el panel no formatee
@@ -7,9 +7,10 @@ nada. Contratos en docs/12-api.md.
 
 import csv
 import io
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Annotated
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, BackgroundTasks, File, Form, Query, Request, UploadFile
 from fastapi.responses import Response
@@ -18,7 +19,8 @@ from pydantic import BaseModel, Field
 from app import dispatcher, reading
 from app.api.access import CallerDep
 from app.api.errors import ApiError
-from app.core import messages, slots
+from app.core import messages, phones, slots
+from app.core.calendar_ics import CalendarEvent, build_calendar
 from app.core.review import PersonInput
 from app.db import repo
 from app.reader.files import ALLOWED_EXTENSIONS, extension
@@ -243,3 +245,53 @@ async def result_csv(request: Request, task_id: UUID, caller: CallerDep) -> Resp
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": 'attachment; filename="ronda-resultado.csv"'},
     )
+
+
+# ---------- Citas movidas en .ics («Agregar a mi calendario») ----------
+
+
+@router.get("/{task_id}/result.ics")
+async def result_ics(request: Request, task_id: UUID, caller: CallerDep) -> Response:
+    task = await _own_task(task_id, caller)
+    tz = _settings(request).business_tz
+    starts = {s["id"]: s["starts_at"] for s in await repo.get_slots(task_id)}
+    length = timedelta(minutes=task["slot_minutes"])
+    # Solo quien quedó con horario nuevo: lo confirmado ya está en la agenda.
+    events = [
+        CalendarEvent(
+            uid=f"{p['id']}@ronda",
+            starts_at=starts[p["new_slot_id"]],
+            ends_at=starts[p["new_slot_id"]] + length,
+            summary=f"Cita: {p['name']}",
+            description=_moved_description(p, tz),
+        )
+        for p in await repo.get_people(task_id)
+        if p["new_slot_id"] in starts
+    ]
+    if not events:
+        raise ApiError("not_found")
+    body = build_calendar(task["business_name"] or "Ronda", events, datetime.now(UTC))
+    return Response(
+        body.encode("utf-8"),
+        media_type="text/calendar; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="citas-movidas.ics"'},
+    )
+
+
+def _moved_description(person: dict, tz: str) -> str:
+    """«Movida desde el sábado 12 de diciembre, 10:00 am. Tel. 33 1234 5678. Limpieza.»
+
+    La cita original va con fecha completa (no «hoy»): el evento se lee otro día.
+    """
+    parts = []
+    if person["original_at"]:
+        local = person["original_at"].astimezone(ZoneInfo(tz))
+        day = f"{slots.WEEKDAYS[local.weekday()]} {local.day} de {slots.MONTHS[local.month - 1]}"
+        parts.append(f"Movida desde el {day}, {slots.time_label(local)}.")
+    phone = phones.display(person["phone_e164"]) if person["phone_e164"] else person["phone_raw"]
+    if phone:
+        parts.append(f"Tel. {phone}.")
+    if person["note"]:
+        parts.append(person["note"].rstrip(".") + ".")
+    parts.append("Agendada por Ronda.")
+    return " ".join(parts)
