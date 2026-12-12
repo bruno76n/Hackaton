@@ -49,6 +49,7 @@ demás lo enlazan en vez de repetirlo.
 | [Trabajar en local](66-local.md) | Cómo seguir en la Mac: qué instalar, Postgres de pruebas, variables, simulador, paneles en Deska y git |
 | [Forma de trabajo](70-forma-de-trabajo.md) | Modo autónomo ligero, qué es «verde», pruebas, commits y bitácora |
 | [Entrega y video](80-entrega-y-video.md) | Qué debe mostrar el video, cómo se instala, capturas |
+| [Ensayo y grabación](81-ensayo.md) | Lista para el día de grabación: antes, ensayo, toma y después |
 | [Para después](90-para-despues.md) | Lo que no entra al demo y cómo se mudaría a Dialmoose |
 
 ## Fuera de docs/

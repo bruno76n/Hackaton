@@ -21,8 +21,10 @@ __pycache__/
 tmp/
 *.tmp
 
-# Foto de la agenda con números reales del demo (scripts/foto-agenda.mjs)
-agenda-video.png
+# Números reales del video: la lista de la familia y lo que genera
+# scripts/preparar-video.mjs (agenda y foto). Nada con números reales se sube.
+*.local.*
+agenda-video*.png
 
 # Dependencias de los scripts de prueba (scripts/package.json)
 node_modules/
