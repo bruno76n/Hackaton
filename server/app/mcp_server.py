@@ -214,6 +214,7 @@ def build_mcp(get_state: Callable[[], Any]) -> MCPServer:
                         "outcome_note",
                     )
                 }
+                | {"answered": p["call_started_at"] is not None}
                 for p in view["people"]
             ],  # fmt: skip
             "events": view["events"],

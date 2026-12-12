@@ -118,7 +118,7 @@ interfaz (se dice «la llamada», «Ronda»).
 
 **Eventos:** la lista vigente está en [21-llamadas-retell.md](21-llamadas-retell.md)
 («Eventos por persona»): van sin el nombre, porque la fila de «En vivo» ya lo
-tiene, salvo «Contestó {nombre completo}». El de toda la ronda: «Listo: {resumen}».
+tiene. El de toda la ronda: «Listo: {resumen}».
 
 **Resumen** (solo las partes que no sean cero, en este orden)
 «De {total}: {n} confirmadas, {n} movidas, {n} avisadas, {n} cancelaron,

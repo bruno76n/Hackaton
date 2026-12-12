@@ -125,11 +125,12 @@ lo que respondió el MCP; no inventes estados ni horarios.
    - `wait_for_updates` con `task_id`, `after_event` (empieza en 0; luego el
      `next_cursor` anterior) y `timeout_s` 20.
    - `update_rows` con `task_id`, `task_status` (`calling`, `done` o
-     `cancelled`), `rows` (por persona `position`, `status` y `detail` =
+     `cancelled`), `rows` (por persona `position`, `status`, `answered` y `detail` =
      `new_slot_label` o, si no hay, `outcome_note`), `summary_line` y
      `events` (los `text` de los eventos nuevos, máximo 20).
-     Copia todos, también «Contestó …»: con ese aviso el tablero pinta en
-     amarillo a quien ya contestó; sin él, la fila dice «Marcando».
+     En cada fila copia también `answered` de `wait_for_updates`: con
+     `true` el tablero pinta en amarillo a quien ya contestó; sin él, la fila
+     dice «Marcando».
 6. **Cerrar.** Cuando `status` sea `done`, haz un último `update_rows` y
    dile a la persona el `summary_line` y quién quedó pendiente.
 

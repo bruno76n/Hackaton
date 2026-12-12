@@ -29,7 +29,7 @@ Una línea por parte terminada: fecha · fase · qué se hizo · commit.
 
 Lo que Code decidió sin Bruno: qué opciones vio, cuál eligió y por qué.
 
-- 2026-12-12 · «Contestó {nombre}» sale también cuando contesta un buzón (Retell manda call_started al conectar); se deja así porque el tablero para agentes depende de ese texto, y en seguida llega «Contestó el buzón; le dejamos recado».
+- 2026-12-12 · El evento al conectar dice «Entró la llamada», sin nombre (también conecta un buzón). El tablero para agentes ya no lo busca por texto: `wait_for_updates` manda `answered` por persona y el agente lo copia en `update_rows` (panel-agentes 0.2.1).
 - 2026-12-12 · Al quitar a alguien en Revisar, otra persona bloqueada por teléfono repetido puede quedar habilitada sola (lo decide el servidor al revisar duplicados); no se cambió en el cierre.
 - 2026-12-12 · En vivo ya no salta solo a la lista trabajada: se queda en «Terminamos.» con el tablero completo y el botón «Ver lista trabajada» (mejor cierre para el video).
 

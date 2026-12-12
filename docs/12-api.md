@@ -93,7 +93,7 @@ Campos de la v2 (pantalla «En vivo» y tablero): cada evento trae `person_id`
 está «Marcando», con él «En llamada»); cada horario, `day_label` («Jue 17»),
 `time_label` («4:00 pm»), y `person_id` y `person_name` de quien lo tiene
 apartado (`held`) o tomado (`taken`), `null` si está libre. Al conectar, el
-webhook agrega un evento `answered` («Contestó Ana López») con `person_id`.
+webhook agrega un evento `answered` («Entró la llamada») con `person_id`.
 
 `events` trae solo los posteriores a `after_event`. `issues` lista
 problemas de la fila para la revisión (`invalid_phone`, `duplicate_phone`,

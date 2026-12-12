@@ -81,8 +81,8 @@ de 1. Sin «hablar mientras se ejecuta» (son instantáneas).
 `core/messages.py`.
 
 **Eventos por persona** (con `person_id`, para la fila de «En vivo»; sin el
-nombre, porque la fila ya lo tiene, salvo «Contestó {nombre}», que el panel
-para agentes busca así): «Llamando…», «Contestó Ana López», «Le ofrecimos
+nombre, porque la fila ya lo tiene): «Llamando…», «Entró la llamada» (al
+conectar; no dice «Contestó» porque también conecta un buzón), «Le ofrecimos
 jue 17, 4:00 pm y jue 17, 4:30 pm», «Pidió jue 17, 4:00 pm, que ya estaba
 apartado», «Apartó jue 17, 4:30 pm», «Movió su cita a jue 17, 4:30 pm»,
 «Canceló su cita», «Contestó el buzón; le dejamos recado», «No contestó».
@@ -134,7 +134,7 @@ responde que se llegó al límite de simultáneas, la persona regresa a
    `204` y no hacer nada más.
 3. Según el evento:
    - **Llamada iniciada:** Retell solo la manda cuando conecta: se guarda
-     `call_started_at` y el evento «Contestó Ana López».
+     `call_started_at` y el evento «Entró la llamada».
    - **Llamada terminada:** guardar `ended_reason`, `duration_s`,
      `recording_url`. Si la persona sigue en `calling`, cerrarla según el
      motivo (tabla abajo). Liberar sus horarios apartados que no confirmó.

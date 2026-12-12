@@ -236,7 +236,7 @@ async def test_campos_para_la_pantalla_en_vivo(client, started_app):
     p0 = _person(task, "Persona 0")
     assert p0["call_started_at"] and _person(task, "Persona 1")["call_started_at"] is None
     answered = [e for e in task["events"] if e["kind"] == "answered"]
-    assert [e["text"] for e in answered] == ["Contestó Persona 0"]
+    assert [e["text"] for e in answered] == ["Entró la llamada"]
     assert answered[0]["person_id"] == p0["id"]
     held = next(s for s in task["slots"] if s["code"] == offered[0]["code"])
     assert held["status"] == "held" and held["person_id"] == p0["id"]

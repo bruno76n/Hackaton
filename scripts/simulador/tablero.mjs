@@ -110,7 +110,7 @@ while (status === 'calling') {
   r = await panel('update_rows', {
     task_id: task.id,
     task_status: u.status === 'done' || u.status === 'cancelled' ? u.status : 'calling',
-    rows: u.people.map((p) => ({ position: p.position, status: p.status, detail: p.new_slot_label || p.outcome_note || '' })),
+    rows: u.people.map((p) => ({ position: p.position, status: p.status, detail: p.new_slot_label || p.outcome_note || '', answered: p.answered })),
     summary_line: u.summary_line,
     events: u.events.map((e) => e.text).slice(-20),
   })
@@ -124,7 +124,7 @@ while (status === 'calling') {
     assert(dialing > 0 && (await page.locator('.mk.y').count()) === 0, 'marcando va sin marca')
   }
   // La primera vez que alguien contesta y sigue en llamada: amarillo y «En llamada».
-  const talking = u.people.filter((p) => p.status === 'calling' && u.events.some((e) => e.text === `Contestó ${p.name}`))
+  const talking = u.people.filter((p) => p.status === 'calling' && p.answered)
   if (!shotLive && talking.length) {
     shotLive = true
     await page.waitForTimeout(700)

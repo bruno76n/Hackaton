@@ -52,7 +52,7 @@ const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').match
  * tachado (canceló o no quiere), 'p' rosa (te toca a ti), 's' gris lápiz (sin
  * respuesta), 'off' quitada a propósito (sin marca, en --ink-3) o '' (en cola o
  * marcando). Como en el panel «Ronda», el amarillo es solo para quien ya contestó
- * (`person.answered`, que calcula views.js con los avisos del tablero).
+ * (`person.answered`, que el agente copia de wait_for_updates).
  */
 export function markOf(person, excluded = []) {
   if (person.issue) return 'p'

@@ -35,7 +35,7 @@ persona las lee al instalar y en la página del panel.
 |---|---|---|---|
 | `show_task` | write | `task_id`, `business_name`, `goal_summary`, `people` (`position`, `name`, `phone_display`, `original_label`, `issue` opcional con el código del problema), `slots` (etiquetas) | Pinta la lista «Por aprobar», con casillas y el botón «Aprobar». Quien trae `issue` sale tachado y sin casilla. Reemplaza el tablero (lo anterior queda para «Deshacer») |
 | `read_approval` | read | sale `task_id`, `approved`, `approved_count`, `excluded_positions` | El agente lee si la persona aprobó en el lienzo, cuántas quedaron y a quién quitó |
-| `update_rows` | write | `task_id`, `task_status` (`calling`, `done`, `cancelled`), `rows` (`position`, `status` del servidor, `detail`), `summary_line`, `events` (textos) | Llena la lista en vivo con lo que el agente obtuvo de `wait_for_updates`. Otro `task_id` responde `not_found` y no cambia nada |
+| `update_rows` | write | `task_id`, `task_status` (`calling`, `done`, `cancelled`), `rows` (`position`, `status` del servidor, `detail`, `answered`), `summary_line`, `events` (textos) | Llena la lista en vivo con lo que el agente obtuvo de `wait_for_updates`. Otro `task_id` responde `not_found` y no cambia nada |
 | `read_task` | read | sale el encargo, `stage`, `approved`, `excluded_positions`, cada persona (`position`, `name`, `phone_display`, `status`, `detail`), `summary_line`, `events` | Para retomar |
 | `clear_task` | write | — | Vacía el tablero; la persona lo recupera con «Recuperar lo que había» |
 
@@ -80,10 +80,9 @@ necesita `read_approval`) lo hace una tarea de Claude Code dentro de Deska.
    (panel).
 6. Al final, `update_rows` con el resumen, y el agente lo reporta.
 
-En vivo, una fila en `calling` dice «Marcando» sin marca hasta que en `events`
-llega «Contestó <nombre>» (el texto de `messages.ev_answered`); entonces va en
-amarillo, «En llamada». Si ese texto cambia, cambia también `answered()` en
-`panel-agents/js/views.js`.
+En vivo, una fila en `calling` dice «Marcando» sin marca hasta que su fila de
+`update_rows` trae `answered: true` (el agente lo copia de `wait_for_updates`,
+que lo pone cuando la llamada conectó); entonces va en amarillo, «En llamada».
 
 Las instrucciones para el agente van en `panel-agents/COMO-USAR.md` (un
 texto que la persona le puede pegar a su agente o que el agente lee), y el

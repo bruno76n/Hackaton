@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "ronda-agentes",
   "name": "Ronda para agentes",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Tu agente pone aquí la lista de Ronda para que la apruebes y la va llenando con lo que contestó cada persona.",
   "author": "Bruno Ortiz",
   "icon": "icon.svg",
@@ -148,7 +148,7 @@
       {
         "name": "update_rows",
         "kind": "write",
-        "description": "Actualiza en el tablero el encargo que muestra: el estado y el detalle de cada persona (por posición), el estado del encargo, la línea de resumen y los avisos más recientes. Si el id no es el del tablero, no cambia nada.",
+        "description": "Actualiza en el tablero el encargo que muestra: el estado, el detalle y si ya contestó cada persona (por posición), el estado del encargo, la línea de resumen y los avisos más recientes. Si el id no es el del tablero, no cambia nada.",
         "input": {
           "type": "object",
           "properties": {
@@ -199,6 +199,9 @@
                   "detail": {
                     "type": "string",
                     "maxLength": 300
+                  },
+                  "answered": {
+                    "type": "boolean"
                   }
                 },
                 "required": [

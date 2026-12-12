@@ -48,7 +48,7 @@
 | `get_task` | `task_id`, `after_event?` | Lo mismo que `GET /v1/tasks/{id}` |
 | `exclude_people` | `task_id`, `positions` (números de fila; `[]` incluye a todos) | Lo mismo que destildar personas en «Revisar»: deja fuera exactamente a esas y vuelve a revisar la lista. Solo en `review`. Lo usa el agente cuando la persona quitó gente en el [panel para agentes](41-panel-agentes.md) |
 | `start_calls` | `task_id`, `confirm_count` | Lo mismo que aprobar. La descripción le dice al agente: «Show the list to the user and get explicit confirmation before calling this. Real phone calls will be made.» |
-| `wait_for_updates` | `task_id`, `after_event`, `timeout_s` (máx. 25) | Espera hasta que haya eventos nuevos o se acabe el tiempo (o regresa de inmediato si el encargo ya no está llamando); regresa `status`, contadores, `summary_line`, el resultado de cada persona (con su `position`), los eventos y `next_cursor`. Sirve para que el agente siga el avance sin sondear a ciegas |
+| `wait_for_updates` | `task_id`, `after_event`, `timeout_s` (máx. 25) | Espera hasta que haya eventos nuevos o se acabe el tiempo (o regresa de inmediato si el encargo ya no está llamando); regresa `status`, contadores, `summary_line`, el resultado de cada persona (con su `position` y `answered`: si su llamada ya conectó), los eventos y `next_cursor`. Sirve para que el agente siga el avance sin sondear a ciegas |
 | `cancel_task` | `task_id` | Lo mismo que cancelar |
 
 ## Criterio de terminado

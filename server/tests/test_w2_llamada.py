@@ -126,7 +126,7 @@ async def test_eventos_de_cada_paso_sin_el_nombre(client, started_app):
     view = await _view(client, task)
     pa, pb = view["people"]
     answered = [e for e in view["events"] if e["kind"] == "answered"]
-    assert [(e["text"], e["person_id"]) for e in answered] == [("Contestó Persona 0", pa["id"])]
+    assert [(e["text"], e["person_id"]) for e in answered] == [("Entró la llamada", pa["id"])]
 
     r = (await _fn(client, "get_available_slots", a, {"preference": "jueves"})).json()
     assert r["say"] == f"Tengo libre {_spoken(task, 'h1')} o {_spoken(task, 'h2')}."
@@ -140,8 +140,8 @@ async def test_eventos_de_cada_paso_sin_el_nombre(client, started_app):
     assert re.fullmatch(r"Le ofrecimos jue \d+, 4:00 pm y jue \d+, 4:30 pm", _texts(view, pa)[2])
     assert _texts(view, pa)[-1] == "Canceló su cita"
     assert _texts(view, pb) == ["Llamando…", "Contestó el buzón; le dejamos recado"]
-    for event in view["events"]:  # solo «Contestó» lleva el nombre
-        assert "Persona" not in event["text"] or event["kind"] == "answered"
+    for event in view["events"]:  # ningún evento repite el nombre: la fila ya lo tiene
+        assert "Persona" not in event["text"]
 
 
 def test_frases_para_la_voz():

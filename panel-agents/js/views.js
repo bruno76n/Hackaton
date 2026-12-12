@@ -15,17 +15,16 @@ const PENDING = new Set(['queued', 'calling', 'excluded'])
 let lastMark = new Map()
 
 /**
- * Si la persona en llamada ya contestó. El tablero no guarda la hora en que
- * contestó (sus esquemas no cambian), pero el servidor manda el aviso
- * «Contestó <nombre>» (messages.ev_answered) y el agente lo copia en `events`.
- * Sin ese aviso la fila dice «Marcando» y va sin marca, como en el panel «Ronda».
+ * Si la persona en llamada ya contestó: el agente copia `answered` de
+ * wait_for_updates en cada fila de update_rows. Sin eso la fila dice
+ * «Marcando» y va sin marca, como en el panel «Ronda».
  */
-function answered(p, board) {
-  return p.status === 'calling' && board.events.includes(`Contestó ${(p.name || '').trim() || 'Sin nombre'}`)
+function answered(p) {
+  return p.status === 'calling' && p.answered === true
 }
 
 function markFor(p, board) {
-  return markOf({ ...p, answered: answered(p, board) }, board.excluded)
+  return markOf({ ...p, answered: answered(p) }, board.excluded)
 }
 
 export function render(board, ctx) {
@@ -167,7 +166,7 @@ function approved(board, ctx) {
 
 function live(board) {
   const count = (statuses) => board.people.filter((p) => statuses(p.status)).length
-  const talking = board.people.filter((p) => answered(p, board)).length
+  const talking = board.people.filter((p) => answered(p)).length
   const dialing = count((s) => s === 'calling') - talking
   const noAnswer = count((s) => NO_ANSWER.has(s))
   const finished = count((s) => !PENDING.has(s) && !NO_ANSWER.has(s))
@@ -201,7 +200,7 @@ function peopleList(people, board) {
     'ul',
     { class: 'calls' },
     people.map((p) => {
-      const label = p.status === 'calling' ? (answered(p, board) ? T.live.talkingRow : T.live.dialingRow) : T.status[p.status] ?? p.status
+      const label = p.status === 'calling' ? (answered(p) ? T.live.talkingRow : T.live.dialingRow) : T.status[p.status] ?? p.status
       return h(
         'li',
         { class: `call${PENDING.has(p.status) ? '' : ' fin'}`, 'data-st': p.status },

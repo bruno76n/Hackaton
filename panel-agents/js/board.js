@@ -112,7 +112,9 @@ export function createBoard(storage, onChange) {
       const changes = new Map(input.rows.map((row) => [row.position, row]))
       const people = board.people.map((p) => {
         const row = changes.get(p.position)
-        return row ? { ...p, status: row.status, detail: row.detail ?? p.detail } : p
+        return row
+          ? { ...p, status: row.status, detail: row.detail ?? p.detail, answered: row.answered ?? (row.status === 'calling' && !!p.answered) }
+          : p
       })
       const moving = board.stage === 'review' || board.stage === 'approved'
       await save({

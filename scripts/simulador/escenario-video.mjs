@@ -143,11 +143,11 @@ const sofia = person('Sofía Torres')
 const friday = task.slots.filter((s) => /^Vie/.test(s.day_label))
 check(slotOf(sofia)?.id === friday.at(-1)?.id, `5 (viernes) no quedó en el último del viernes (${friday.at(-1)?.time_label}).`)
 
-// Textos de cada fila: sin el nombre (salvo «Contestó …»), sin códigos ni claves internas.
+// Textos de cada fila: sin el nombre, sin códigos ni claves internas.
 for (const p of task.people) {
   for (const e of eventsOf(p)) {
     const first = p.name.split(' ')[0]
-    if (e.kind !== 'answered') check(!e.text.includes(first), `Evento de ${p.name} repite el nombre: «${e.text}»`)
+    check(!e.text.includes(first), `Evento de ${p.name} repite el nombre: «${e.text}»`)
     check(!/\bh\d+\b|_|undefined|null/.test(e.text), `Evento de ${p.name} con texto interno: «${e.text}»`)
   }
 }

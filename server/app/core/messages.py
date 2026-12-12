@@ -53,13 +53,10 @@ LIMIT_SLOTS = "El demo permite hasta {max} horarios por encargo."
 
 
 # Eventos de la línea en vivo. Cada fila de «En vivo» ya muestra el nombre, así que
-# los textos de una persona no lo repiten: cuentan qué pasó en su llamada. La única
-# excepción es «Contestó {nombre}»: el panel para agentes lo busca con el nombre.
+# los textos de una persona no lo repiten: cuentan qué pasó en su llamada.
 EV_CALLING = "Llamando…"
-
-
-def ev_answered(name: str) -> str:
-    return f"Contestó {name.strip() or 'Sin nombre'}"
+# Al conectar (call_started). No dice «Contestó»: también conecta cuando contesta un buzón.
+EV_ANSWERED = "Entró la llamada"
 
 
 def ev_offered(labels: list[str]) -> str:
