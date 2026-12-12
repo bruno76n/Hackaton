@@ -13,7 +13,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app import dispatcher, mcp_server
+from app import dispatcher, mcp_server, web
 from app.api import retell_functions, retell_webhook, tasks
 from app.api.access import CallerDep
 from app.api.errors import install_error_handlers
@@ -102,6 +102,9 @@ async def me(caller: CallerDep) -> dict:
         "safe_mode": settings.demo_safe_mode,
     }
 
+
+# La app web (el mismo panel) va antes del MCP, que se monta en «/».
+web.install(app)
 
 # MCP para agentes (docs/40-mcp.md). Va al final porque se monta en "/": recibe lo
 # que no atendieron las rutas de arriba y solo sirve `/mcp`.

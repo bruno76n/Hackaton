@@ -11,6 +11,8 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 COPY app ./app
+# La app web: copia de panel/ hecha con scripts/sync-web.sh.
+COPY web ./web
 
 # Railway pone PORT; una sola réplica (el despachador y el barrido viven en el proceso).
 CMD ["sh", "-c", "/app/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]
