@@ -32,6 +32,14 @@
   otra ruta no atendida, `404`). Para Claude Code (sintaxis confirmada en su
   documentación):
   `claude mcp add --transport http ronda https://<host>/mcp --header "X-Access-Code: <código>"`
+- **Código en la dirección:** `/mcp/<código>` (con o sin diagonal final)
+  funciona igual que `/mcp` con `X-Access-Code`, para los clientes que no
+  mandan encabezados, como los conectores de Claude en la web. `CodeInPath`
+  (en `app/mcp_server.py`) saca el código de la ruta, lo pone en
+  `X-Access-Code` y reescribe la ruta a `/mcp`; luego `AccessGuard` lo valida
+  como siempre (equivocado, `401`). Si llegan los dos, manda el de la ruta.
+  Para que el código no quede en los logs, el access log de uvicorn muestra
+  `/mcp/***` (`HideAccessCode` en `app/main.py`).
 - **Sin lógica propia:** cada herramienta llama a las mismas funciones que
   usan los endpoints `/v1/` (mismos topes, modo seguro y estados): la vista
   del encargo vive en `app/task_view.py` y la creación en
@@ -65,3 +73,20 @@ modo legado y moderno del protocolo: un agente crea la ronda, la muestra,
 lanza las llamadas, sigue el avance y reporta; el mismo encargo aparece en el
 panel y se ve en vivo. Falta repetirlo con Claude Code y 2 números de prueba
 reales.
+
+## Úsalo desde Claude en la web
+
+Los conectores de Claude en la web no mandan encabezados, así que el código va
+dentro de la dirección:
+
+1. En Claude, entra a **Personalizar › Conectores › Agregar › Personalizado › Web**.
+2. Ponle de nombre «Ronda» y pega la dirección con tu código:
+   `https://ronda-demo.up.railway.app/mcp/<tu código>`
+3. En un chat nuevo, con el conector activo, pídele por ejemplo: «Aquí está la
+   agenda de hoy del consultorio de la Dra. Ruiz. La doctora no viene:
+   muéstrame la lista en Ronda y, cuando te diga que sí, pásalos al jueves en
+   la tarde».
+
+Claude arma la ronda, te enseña la lista, llama solo cuando le dices que sí y
+te va contando cómo va hasta el resumen. La dirección lleva tu código: no la
+compartas.

@@ -60,6 +60,23 @@ instrucciones para el agente están en
 [panel-agents/COMO-USAR.md](panel-agents/COMO-USAR.md); las herramientas, en
 [docs/40-mcp.md](docs/40-mcp.md).
 
+## Úsalo desde Claude en la web
+
+Los conectores de Claude en la web no mandan encabezados, así que el código va
+dentro de la dirección:
+
+1. En Claude, entra a **Personalizar › Conectores › Agregar › Personalizado › Web**.
+2. Ponle de nombre «Ronda» y pega la dirección con tu código:
+   `https://ronda-demo.up.railway.app/mcp/<tu código>`
+3. En un chat nuevo, con el conector activo, pídele por ejemplo: «Aquí está la
+   agenda de hoy del consultorio de la Dra. Ruiz. La doctora no viene:
+   muéstrame la lista en Ronda y, cuando te diga que sí, pásalos al jueves en
+   la tarde».
+
+Claude arma la ronda, te enseña la lista, llama solo cuando le dices que sí y
+te va contando cómo va hasta el resumen. La dirección lleva tu código: no la
+compartas.
+
 ## Cómo funciona por dentro
 
 ```mermaid

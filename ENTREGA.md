@@ -42,6 +42,13 @@ Todo se ve en vivo y al final recibes la lista trabajada, para guardarla en Exce
 
 Código de acceso: [pegar código]
 
+Para probar Ronda desde Claude en la web: **Personalizar › Conectores ›
+Agregar › Personalizado › Web**, nombre «Ronda» y la dirección
+`https://ronda-demo.up.railway.app/mcp/<código de arriba>`. Luego, en un chat:
+«Aquí está la agenda de hoy del consultorio de la Dra. Ruiz. La doctora no
+viene: muéstrame la lista en Ronda y, cuando te diga que sí, pásalos al jueves
+en la tarde».
+
 > Nota para Bruno: créalo en `ACCESS_CODES` en Railway (por ejemplo
 > `jueces:<código>`) antes de pegarlo aquí. No lo subas al repositorio.
 

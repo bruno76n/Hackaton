@@ -3,16 +3,19 @@
 Se monta en la misma app en `/mcp` (Streamable HTTP, SDK oficial de MCP v2). No
 tiene lógica propia: cada herramienta llama a las mismas funciones que `/v1/`
 (mismos topes, modo seguro y estados). La entrada pasa por `AccessGuard`, que exige
-`X-Access-Code` como el panel; cada encargo es del código que lo creó.
+`X-Access-Code` como el panel; cada encargo es del código que lo creó. Para los
+clientes que no mandan encabezados (los conectores de Claude en la web), el código
+también puede ir en la dirección, `/mcp/<código>`: `CodeInPath` lo pasa al encabezado.
 Nombres y descripciones en inglés (los lee el agente); mensajes en español.
 Ver docs/40-mcp.md.
 """
 
 import asyncio
+import re
 from collections.abc import Callable
 from datetime import datetime
 from typing import Annotated, Any, Literal
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 from uuid import UUID
 
 from mcp.server import MCPServer
@@ -240,11 +243,13 @@ def http_app(mcp: MCPServer, public_base_url: str) -> ASGIApp:
     """
     host = urlsplit(public_base_url).netloc if public_base_url else ""
     allowed = ["127.0.0.1:*", "localhost:*", *([host, f"{host}:*"] if host else [])]
-    return AccessGuard(
-        mcp.streamable_http_app(
-            stateless_http=True,
-            json_response=True,
-            transport_security=TransportSecuritySettings(allowed_hosts=allowed),
+    return CodeInPath(
+        AccessGuard(
+            mcp.streamable_http_app(
+                stateless_http=True,
+                json_response=True,
+                transport_security=TransportSecuritySettings(allowed_hosts=allowed),
+            )
         )
     )
 
@@ -280,3 +285,30 @@ class AccessGuard:
             await error_response("unauthorized")(scope, receive, send)
             return
         await self.app(scope, receive, send)
+
+
+class CodeInPath:
+    """Antes de `AccessGuard`: `/mcp/<código>` (con o sin diagonal final) se atiende como
+    `/mcp` con ese código en `X-Access-Code`. La validación es la misma de siempre.
+
+    Existe porque los conectores de Claude en la web solo piden una dirección y no
+    mandan encabezados. El access log lo tapa (`hide_code_in_path`).
+    """
+
+    def __init__(self, app: ASGIApp):
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http" and scope["path"].startswith(MCP_PATH + "/"):
+            code = unquote(scope["path"][len(MCP_PATH) + 1 :].rstrip("/"))
+            if code and "/" not in code:
+                headers = [(k, v) for k, v in scope["headers"] if k.lower() != b"x-access-code"]
+                headers.append((ACCESS_HEADER.encode(), code.encode("latin-1", "replace")))
+                scope = {**scope, "path": MCP_PATH, "raw_path": MCP_PATH.encode(),
+                         "headers": headers}  # fmt: skip
+        await self.app(scope, receive, send)
+
+
+def hide_code_in_path(text: str) -> str:
+    """`/mcp/<código>` → `/mcp/***`, para que el código no quede en los logs."""
+    return re.sub(r"(/mcp/)[^/?\s\"]+", r"\1***", text)

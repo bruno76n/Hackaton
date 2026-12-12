@@ -28,6 +28,20 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(messag
 log = logging.getLogger("ronda")
 
 
+class HideAccessCode(logging.Filter):
+    """El access log de uvicorn escribe la ruta; con `/mcp/<código>` dejaría el código."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if isinstance(record.args, tuple):
+            record.args = tuple(
+                mcp_server.hide_code_in_path(a) if isinstance(a, str) else a for a in record.args
+            )
+        return True
+
+
+logging.getLogger("uvicorn.access").addFilter(HideAccessCode())
+
+
 def build_reader(settings: Settings) -> ClaudeReader | None:
     if not settings.ronda_anthropic_api_key:
         log.warning("Falta RONDA_ANTHROPIC_API_KEY: el lector no funcionará")

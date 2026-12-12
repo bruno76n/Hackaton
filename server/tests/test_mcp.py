@@ -1,15 +1,19 @@
 """El MCP por HTTP de verdad, con el cliente oficial del SDK y lector y voz falsos.
 
-Cubre lo que se puede romper: la puerta de acceso, que cada encargo sea del código
+Cubre lo que se puede romper: la puerta de acceso (con el código en el encabezado
+o en la dirección, sin dejarlo en el log), que cada encargo sea del código
 que lo creó, que `start_calls` exija el conteo exacto, que `exclude_people` deje
 fuera solo a quien se quitó y la ronda completa siguiendo el avance con
 `wait_for_updates`.
 """
 
+import logging
+
 import httpx2
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 
+from app.main import HideAccessCode
 from tests.conftest import OTHER_CODE, TEST_CODE, TEST_PHONE
 from tests.fakes import signed
 
@@ -57,6 +61,35 @@ async def test_puerta_de_acceso(started_app):
         "create_task", "get_task", "exclude_people", "start_calls", "wait_for_updates",
         "cancel_task",
     }  # fmt: skip
+
+
+async def test_codigo_en_la_direccion(started_app):
+    """Para los conectores de Claude en la web, que no mandan encabezados."""
+    for path in (f"/mcp/{OTHER_CODE}", f"/mcp/{OTHER_CODE}/"):
+        http = httpx2.AsyncClient(transport=httpx2.ASGITransport(app=started_app), base_url=BASE)
+        async with Client(streamable_http_client(f"{BASE}{path}", http_client=http)) as client:
+            names = {t.name for t in (await client.list_tools()).tools}  # initialize + tools/list
+        assert "create_task" in names, path
+    async with httpx2.AsyncClient(
+        transport=httpx2.ASGITransport(app=started_app), base_url=BASE
+    ) as c:
+        for path in ("/mcp/no-existe", "/mcp/no-existe/"):
+            r = await c.post(path, json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+            assert r.status_code == 401 and r.json()["error"]["code"] == "unauthorized"
+        # El código de la dirección manda aunque venga un encabezado bueno.
+        r = await c.post("/mcp/no-existe", headers={"X-Access-Code": OTHER_CODE}, json={})
+        assert r.status_code == 401
+        r = await c.post(f"/mcp/{OTHER_CODE}/otra-cosa", json={})
+        assert r.status_code == 404
+
+
+def test_el_codigo_no_queda_en_el_log():
+    record = logging.LogRecord(
+        "uvicorn.access", logging.INFO, "", 0, '%s - "%s %s HTTP/%s" %d',
+        ("1.2.3.4:5", "POST", f"/mcp/{OTHER_CODE}", "1.1", 200), None,
+    )  # fmt: skip
+    HideAccessCode().filter(record)
+    assert OTHER_CODE not in record.getMessage() and "/mcp/***" in record.getMessage()
 
 
 async def test_ronda_completa_por_mcp(started_app):
