@@ -28,7 +28,7 @@ echo "2. Código de acceso"
 body=$(curl -s --max-time 15 -H "X-Access-Code: $CODE" "$BASE/v1/me")
 label=$(echo "$body" | json 'd["label"]')
 if [ -n "$label" ]; then
-  ok "el código entra como «$label»"
+  ok "el código entra como «${label}»"
   [ "$(echo "$body" | json 'd["safe_mode"]')" = "True" ] && ok "modo seguro encendido" || bad "modo seguro APAGADO (DEMO_SAFE_MODE)"
   echo "    horario de llamadas: $(echo "$body" | json 'd["calling_hours"]')"
 else

@@ -19,6 +19,7 @@ Una línea por parte terminada: fecha · fase · qué se hizo · commit.
 - 2026-12-11 · F6 · Panel `panel-agents/` («Ronda para agentes», id `ronda-agentes`, permiso `agent`, `sdk` 8, sin red): `show_task`, `read_approval`, `update_rows`, `read_task`, `clear_task`; tablero en `deska.storage` con deshacer; aprobación en el lienzo con oferta para «Enviar a la tarea»; `COMO-USAR.md` y 4 capturas. En el MCP, `exclude_people` y `position` en `wait_for_updates` (87 pruebas). Probado con el simulador y un Deska falso que valida entradas y respuestas contra los esquemas: recorrido completo en claro y oscuro, sin permiso, MCP apagado y página oculta, sin errores. Falta cargarlo en Deska.
 - 2026-12-11 · F6 · Sin llaves: `scripts/probar-servidor.sh` (revisa un servidor desplegado sin llamar: salud, código, CORS del panel, MCP y host del panel; probado contra el simulador), `scripts/foto-agenda.mjs` (la foto de libreta para el video desde un CSV, para ponerle los números del demo) y el guion del video en `docs/80`.
 - 2026-12-12 · — · Para seguir en local: el simulador pasó del espacio temporal de la sesión al repositorio (`scripts/simulador/`: servidor con voz simulada, Deska falsos, recorridos del panel, del MCP y del panel para agentes, revisión del manifiesto, `arrancar.sh`), con Playwright local o global (`scripts/playwright.mjs`, `scripts/package.json`). Probados desde el repo: los cuatro recorridos en verde. Nueva guía `docs/66-local.md`, `CLAUDE.md` distingue nube y local, ESTADO con «Para seguir (en orden)». Corregido el nombre del repositorio (`bruno76n/Hackaton`) en `docs/60` y `docs/65`.
+- 2026-12-12 · — · En la Mac, sistema real: Railway (`ronda-demo.up.railway.app`, versión 6c9d8d3) pasa `scripts/probar-servidor.sh` completo (corregido para el bash 3.2 de la Mac). `setup_retell`: LLM `llm_06e812dbda987da505de278b116f`, agente `agent_b69fff82c12da141a52740a487`, voz `11labs-Gaby`; número de Telnyx importado (termina en 0564) con TCP y `sip.telnyx.com`, `X-Telnyx-Username` en cada llamada. Lector real probado en local con `agenda-ejemplo.png`: 8 de 8 filas bien. En Railway el lector y la llamada esperan variables (ver «Falta de Bruno»).
 
 ## Decisiones por revisar
 
@@ -45,22 +46,24 @@ Lo que Code decidió sin Bruno: qué opciones vio, cuál eligió y por qué.
 - **Panel para agentes, descripciones en español** (resumen y acciones): la persona las lee al instalar. Las del MCP del servidor siguen en inglés.
 - **Panel para agentes, aprobación:** además de guardarla para `read_approval`, se ofrece con `deska.agent.offer` («Enviar a la tarea»), porque algunos agentes leen el panel hasta el turno siguiente. «Cambiar la lista» retira la aprobación mientras no hayan empezado las llamadas.
 - **Panel para agentes, `contributes.panel.size`** 720×620 (el de Ronda es 780×640) y el mismo ícono que Ronda.
+- **Llamada real con horarios:** `--test-call` no lleva encargo ni horarios, así que no puede quedar `rescheduled`. La prueba se hace con un encargo creado por MCP en Railway con `kind`, `goal_summary`, `agent_instructions` y `free_ranges` (no necesita el lector) y se lanza con `start_calls`.
 
 ## Falta de Bruno
 
 Lo que solo Bruno puede dar. Se tacha cuando llega.
 
 - [ ] Entorno «Ronda» en claude.ai/code: **ya lo creé con la red**; faltan las **variables** (Settings del entorno «Ronda» › Environment variables). Esta sesión no pudo pedir llaves por el formulario seguro. Las variables se cargan al reiniciar la sesión o en una sesión nueva con el entorno «Ronda»
-- [ ] `DATABASE_URL` de Neon (solo en Railway)
-- [ ] Proyecto en Railway (rama `main`, carpeta `server/`) y su host público. Ideal: en Settings › Networking › Generate Domain, pedir `ronda-demo.up.railway.app` (es el que ya trae el panel); si sale otro, decírmelo
+- [x] `DATABASE_URL` de Neon (solo en Railway)
+- [x] Proyecto en Railway (rama `main`, carpeta `server/`) y su host público. Ideal: en Settings › Networking › Generate Domain, pedir `ronda-demo.up.railway.app` (es el que ya trae el panel); si sale otro, decírmelo
 - [ ] Agregar ese host a la red del entorno «Ronda»
 - [ ] `RONDA_ANTHROPIC_API_KEY`
-- [ ] `RETELL_API_KEY` y saldo
-- [ ] Telnyx: usuario y contraseña SIP, número y México permitido
+- [x] `RETELL_API_KEY` y saldo
+- [x] Telnyx: usuario y contraseña SIP, número y México permitido
 - [ ] `TEST_PHONE_NUMBERS` y `ALLOWED_DEMO_NUMBERS`
-- [ ] `ACCESS_CODES`
-- [ ] `PUBLIC_BASE_URL` en Railway igual al dominio público (lo usan Retell y el MCP)
+- [x] `ACCESS_CODES`
+- [x] `PUBLIC_BASE_URL` en Railway igual al dominio público (lo usan Retell y el MCP)
 - [ ] Deska instalado para cargar los paneles (2.9.0 o posterior para «Ronda para agentes»)
+- [ ] En Railway: `RONDA_ANTHROPIC_API_KEY` (el lector responde «falta la llave»), tu número en `TEST_PHONE_NUMBERS` (sale `not_allowed_in_safe_mode`), `RETELL_LLM_ID`, `RETELL_AGENT_ID` y `RETELL_VOICE_ID=11labs-Gaby`; luego redeploy
 
 ## Llamadas reales hechas
 
