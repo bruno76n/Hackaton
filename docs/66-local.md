@@ -34,9 +34,18 @@ docker run -d --name ronda-pg -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgre
 docker exec ronda-pg createdb -U postgres ronda_test
 ```
 
-Con Postgres de Homebrew en lugar de Docker, crea `ronda_test` y pon su URL
-en `TEST_DATABASE_URL` (en `server/.env` o en la terminal), porque el
-usuario de Homebrew no es `postgres`.
+Con Postgres de Homebrew en lugar de Docker (`createdb ronda_test`), el
+usuario es el de la Mac, no `postgres`. Las pruebas **no leen `server/.env`**:
+la URL va en la terminal, y para el simulador en `SIM_DATABASE_URL`:
+
+```bash
+export TEST_DATABASE_URL=postgresql://$USER@localhost:5432/ronda_test
+export SIM_DATABASE_URL=postgresql://$USER@localhost:5432/ronda_sim
+```
+
+Si el puerto 8000 ya lo usa otro proyecto, el simulador va en otro con
+`SIM_PORT` (por ejemplo `SIM_PORT=8100`), y los recorridos se corren con la
+misma variable.
 
 **Variables:** `cp server/.env.example server/.env` y llena solo lo que
 vayas a usar. El servidor lee ese archivo solo. Para trabajar en local deja
@@ -55,7 +64,7 @@ cd scripts && npm install && npx playwright install chromium && cd ..
 git pull                                   # traer lo último de main
 cd server
 uv run ruff check . && uv run ruff format --check .
-uv run pytest                              # usa TEST_DATABASE_URL (ronda_test)
+uv run pytest                              # usa TEST_DATABASE_URL de la terminal (ronda_test)
 uv run uvicorn app.main:app --reload       # servidor en http://127.0.0.1:8000
 ```
 

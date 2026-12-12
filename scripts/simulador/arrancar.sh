@@ -23,7 +23,7 @@ trap 'kill 0' EXIT
 (cd "$ROOT/panel" && python3 -m http.server 5500 --bind 127.0.0.1 >/dev/null 2>&1) &
 (cd "$ROOT/panel-agents" && python3 -m http.server 5600 --bind 127.0.0.1 >/dev/null 2>&1) &
 
-echo "Simulador: servidor en http://127.0.0.1:8000 (código demo-1234),"
+echo "Simulador: servidor en http://127.0.0.1:${SIM_PORT:-8000} (código demo-1234),"
 echo "panel en http://127.0.0.1:5500 y panel para agentes en http://127.0.0.1:5600."
 echo "Ctrl+C para apagar todo."
 wait

@@ -9,6 +9,8 @@
 
 - Postgres corriendo con usuario y contraseña `postgres` en `localhost:5432`
   (o la variable `SIM_DATABASE_URL`). Usa su propia base, `ronda_sim`.
+- El puerto 8000 libre, o elige otro con `SIM_PORT` (lo leen `arrancar.sh`,
+  el servidor y los recorridos: `SIM_PORT=8100` en las dos terminales).
 - Las dependencias del servidor (`cd server && uv sync`).
 - Para los recorridos en navegador: Node 20 o posterior y Playwright. En la
   Mac, una vez: `cd scripts && npm install && npx playwright install chromium`.

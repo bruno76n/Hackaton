@@ -6,13 +6,14 @@ Uso: cd server && uv run python ../scripts/simulador/agente-mcp.py [auto|legacy]
 """
 
 import asyncio
+import os
 import sys
 
 import httpx2
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 
-URL = "http://127.0.0.1:8000/mcp"
+URL = f"http://127.0.0.1:{os.environ.get('SIM_PORT', '8000')}/mcp"
 MODE = sys.argv[1] if len(sys.argv) > 1 else "auto"
 
 

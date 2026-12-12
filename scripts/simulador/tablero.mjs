@@ -13,7 +13,7 @@ const assert = (cond, msg) => { if (!cond) { console.log('FALLA:', msg); process
 
 let rpc = 1
 async function mcp(name, args) {
-  const r = await fetch('http://127.0.0.1:8000/mcp', {
+  const r = await fetch(`http://127.0.0.1:${process.env.SIM_PORT || 8000}/mcp`, {
     method: 'POST',
     headers: { 'X-Access-Code': 'demo-1234', 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', 'MCP-Protocol-Version': '2025-06-18' },
     body: JSON.stringify({ jsonrpc: '2.0', id: rpc++, method: 'tools/call', params: { name, arguments: args } }),

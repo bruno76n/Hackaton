@@ -35,7 +35,8 @@ import uvicorn  # noqa: E402
 import app.main as main  # noqa: E402
 from tests.fakes import FakeReader, FakeVoice, signed  # noqa: E402
 
-BASE = "http://127.0.0.1:8000"
+PORT = int(os.environ.get("SIM_PORT", "8000"))
+BASE = f"http://127.0.0.1:{PORT}"
 SCRIPTS = ["reschedule", "confirm", "voicemail", "cancel", "no_answer", "reschedule"]
 
 
@@ -90,4 +91,4 @@ class SimVoice(FakeVoice):
 
 main.build_reader = lambda settings: FakeReader()
 main.build_voice = lambda settings: SimVoice()
-uvicorn.run(main.app, host="127.0.0.1", port=8000, log_level="warning")
+uvicorn.run(main.app, host="127.0.0.1", port=PORT, log_level="warning")

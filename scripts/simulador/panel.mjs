@@ -16,7 +16,7 @@ const page = await browser.newPage({ viewport: { width: 780, height: 640 }, devi
 page.on('console', (m) => console.log('[console]', m.type(), m.text()))
 page.on('pageerror', (e) => console.log('[pageerror]', e.message))
 await page.route('**/__deska/sdk.js', (r) => r.fulfill({ contentType: 'text/javascript', body: sdk }))
-await page.route('**/js/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "export const SERVER_URL = 'http://127.0.0.1:8000'" }))
+await page.route('**/js/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `export const SERVER_URL = 'http://127.0.0.1:${process.env.SIM_PORT || 8000}'` }))
 const url = `http://127.0.0.1:5500/index.html?theme=${theme}`
 const shot = (n) => page.screenshot({ path: `${OUT}/${n}.png`, fullPage: false })
 await page.goto(url)
