@@ -8,8 +8,7 @@
   const emit = (name, payload) => (listeners[name] || []).forEach((fn) => fn(payload))
   const THEME_KEY = 'ronda:theme'
 
-  // Tema: el que eligió la persona (se recuerda) o el del sistema.
-  const system = matchMedia('(prefers-color-scheme: dark)')
+  // Tema: el que eligió la persona con el botón (se recuerda); si no eligió, claro.
   const saved = () => {
     try {
       return localStorage.getItem(THEME_KEY)
@@ -17,10 +16,7 @@
       return null
     }
   }
-  const mode = () => saved() || (system.matches ? 'dark' : 'light')
-  system.addEventListener('change', () => {
-    if (!saved()) emit('theme', deska.theme = { mode: mode(), tokens: {} })
-  })
+  const mode = () => saved() || 'light'
 
   document.addEventListener('visibilitychange', () => {
     deska.visible = document.visibilityState === 'visible'
