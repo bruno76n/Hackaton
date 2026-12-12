@@ -2,10 +2,37 @@
 
 > Lo actualiza Claude Code al cerrar cada fase. Es lo primero que se lee.
 
-**Fase en curso:** F0 a F6 construidas y probadas con el simulador. Lo que
-falta ya no es código: desplegar, llamadas reales, cargar y enviar los dos
-paneles, y el video. Se sigue en local (ver «Para seguir»).
-**Entrega del hackathon:** viernes 11 de diciembre de 2026, en la noche.
+**Fase en curso:** Cierre (12 de diciembre de 2026). Rediseño v2 y los seis
+trabajos del cierre hechos, probados con el simulador y en Railway. **Todo lo
+que falta es de Bruno:** variables de Railway para el video, `setup_retell`,
+la familia del video, cargar y enviar los paneles, ensayo y grabación.
+
+## Cierre: qué quedó
+
+- **Rediseño v2:** identidad nueva, app web en https://ronda-demo.up.railway.app/
+  con el mismo código del panel, cinco pantallas, «Tus rondas», claro y oscuro.
+- **W1:** «Agregar a mi calendario» en la lista trabajada (`result.ics`).
+- **W2:** llamada clave a prueba de demo; `scripts/simulador/escenario-video.mjs` en verde.
+- **W3:** `node scripts/preparar-video.mjs referencias/ejemplos/familia.local.csv` y `docs/81-ensayo.md`.
+- **W4:** `README.md` y `ENTREGA.md` (textos del formulario y de la revisión de Deska).
+- **W5:** «Ronda para agentes» con la identidad nueva y `panel-agents/COMO-USAR.md` para grabar.
+- **W6:** revisión con ojos nuevos; arreglados los dos puntos que bloqueaban el video.
+
+## Falta de Bruno (en orden)
+
+1. Railway: `ALLOWED_DEMO_NUMBERS` (lo imprime `preparar-video.mjs`),
+   `MAX_CONCURRENT_CALLS` si son más de 5, un código para jueces en
+   `ACCESS_CODES` (y pegarlo en `ENTREGA.md`), `CALLING_HOURS` que cubra la
+   hora de grabación.
+2. `cd server && uv run python -m app.voice.setup_retell` (sube el prompt y las
+   funciones nuevas de W2; no llama).
+3. Copiar `referencias/ejemplos/familia.ejemplo.csv` a `familia.local.csv`,
+   poner los números reales, correr `preparar-video.mjs` y mandar los WhatsApp.
+4. Cargar `panel/` y `panel-agents/` en Deska («Cargar una carpeta»), probarlos
+   en claro y oscuro y enviarlos a revisión con los textos de `ENTREGA.md`.
+5. Conectar el MCP en Claude Code (comando en `panel-agents/COMO-USAR.md`).
+6. Ensayo con 2 números y toma completa según `docs/81-ensayo.md`.
+7. Al final: regresar el número de Telnyx a la conexión de Dialmoose.
 
 ## Fases
 
