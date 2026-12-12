@@ -82,7 +82,8 @@ export function markOf(person) {
     case 'no_answer':
       return 's'
     case 'excluded':
-      return person.issues?.length ? 'p' : 'off'
+      // Con problema o sin llamar porque se detuvo la ronda: te toca a ti. Sin nada: quitada a propósito.
+      return person.issues?.length || person.outcome_note ? 'p' : 'off'
     default:
       return ''
   }

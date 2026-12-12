@@ -281,9 +281,9 @@ export function mount(root, ctx) {
     const submit = async (e) => {
       e.preventDefault()
       if (!when.value) return when.focus()
-      const body = [...slotsBody(ctx.task.slots), { starts_at: `${when.value.slice(0, 16)}:00` }]
+      const added = { starts_at: `${when.value.slice(0, 16)}:00` }
       adding = null
-      await save(() => api.putSlots(taskId, body))
+      await save(() => api.putSlots(taskId, [...slotsBody(ctx.task.slots), added]))
     }
     const form = h(
       'form',
@@ -369,6 +369,8 @@ export function mount(root, ctx) {
   const rules = ctx.me ? h('p', { class: 'fine' }, T.review.rules(ctx.me.calling_hours_label, ctx.me.max_attempts_per_person)) : h('p', { class: 'fine' })
 
   async function discard() {
+    // Mientras lee todavía no se puede descartar: solo regresa (la ronda queda en «Tus rondas»).
+    if (ctx.task.status === 'reading') return ctx.goNew()
     const ok = await confirmInline(backButton, { text: T.review.discardAsk, yes: T.review.discardYes, no: T.review.discardNo })
     if (!ok) return
     await queue

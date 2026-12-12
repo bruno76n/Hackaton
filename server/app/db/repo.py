@@ -12,6 +12,7 @@ from uuid import UUID
 from psycopg import AsyncConnection, Rollback
 from psycopg.types.json import Jsonb
 
+from app.core import messages
 from app.core.review import ReviewedPerson
 from app.db.pool import get_pool
 
@@ -283,9 +284,9 @@ async def cancel_task(task_id: UUID) -> bool:
         if await cur.fetchone() is None:
             return False
         await conn.execute(
-            """UPDATE people SET status = 'excluded', updated_at = now()
+            """UPDATE people SET status = 'excluded', outcome_note = %s, updated_at = now()
                WHERE task_id = %s AND status = 'queued'""",
-            (task_id,),
+            (messages.EXCLUDED_STOPPED, task_id),
         )
     return True
 
@@ -374,12 +375,14 @@ async def exclude_person(person_id: UUID, note: str) -> Row | None:
     )
 
 
-async def mark_answered(person_id: UUID) -> bool:
-    """Guarda cuándo contestó, solo la primera vez. True si era la primera."""
+async def mark_answered(person_id: UUID, call_id: str) -> bool:
+    """Guarda cuándo contestó, solo la primera vez y solo si esa llamada sigue en curso
+    (un call_started que llega tarde, tras el call_ended, no cuenta). True si se guardó."""
     row = await _one(
         """UPDATE people SET call_started_at = now(), updated_at = now()
-           WHERE id = %s AND call_started_at IS NULL RETURNING id""",
-        (person_id,),
+           WHERE id = %s AND call_id = %s AND status = 'calling'
+             AND call_started_at IS NULL RETURNING id""",
+        (person_id, call_id),
     )
     return row is not None
 

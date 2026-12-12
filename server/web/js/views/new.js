@@ -82,8 +82,8 @@ export function mount(root, ctx, { error: readError = '', draft = '' } = {}) {
       if (!response.ok) throw new Error(`${SAMPLE_URL}: ${response.status}`)
       const blob = await response.blob()
       choose(new File([blob], T.new.sampleFile, { type: 'image/jpeg' }))
-    } catch (err) {
-      error.textContent = err.message
+    } catch {
+      error.textContent = T.new.sampleFailed
       link.disabled = false
     }
   }

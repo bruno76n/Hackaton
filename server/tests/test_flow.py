@@ -252,6 +252,12 @@ async def test_campos_para_la_pantalla_en_vivo(client, started_app):
     taken = next(s for s in task["slots"] if s["code"] == offered[0]["code"])
     assert taken["status"] == "taken" and taken["person_name"] == "Persona 0"
     assert _person(task, "Persona 1")["call_started_at"] is None
+    # Un call_started que llega tarde (después del call_ended) no la marca ni deja evento.
+    await _started(client, b)
+    task = (await client.get(f"/v1/tasks/{task['id']}", headers=H)).json()
+    p1 = _person(task, "Persona 1")
+    assert p1["call_started_at"] is None
+    assert not [e for e in task["events"] if e["person_id"] == p1["id"] and e["kind"] == "answered"]
 
 
 async def test_tus_rondas_y_horario_de_llamadas(client):

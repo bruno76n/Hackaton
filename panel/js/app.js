@@ -18,6 +18,12 @@ import * as result from './views/result.js'
 import * as review from './views/review.js'
 
 const SCREEN_OF = { reading: review, review, calling: live, done: result, cancelled: result }
+
+/** Pantalla de un encargo. Detenido con llamadas en curso: sigue «En vivo» hasta que cierren. */
+function screenOf(task) {
+  if (task.status === 'cancelled' && task.people.some((p) => p.status === 'calling')) return live
+  return SCREEN_OF[task.status]
+}
 const isWeb = window.deska?.host === 'web'
 
 const root = document.getElementById('app')
@@ -36,6 +42,7 @@ const state = {
   task: null,
   events: [],
   cursor: 0,
+  generation: 0, // sube al abrir otra ronda: las respuestas viejas se tiran
   screen: null,
   view: {},
   upload: null, // { url, name } de la foto elegida en esta sesión, para «Revisar»
@@ -243,7 +250,7 @@ const ctx = {
       state.upload = upload
     }
     // screen en null: la pantalla del encargo se monta de nuevo aunque sea la misma.
-    Object.assign(state, { taskId: id, task: null, events: [], cursor: 0, screen: null })
+    Object.assign(state, { taskId: id, task: null, events: [], cursor: 0, screen: null, generation: state.generation + 1 })
     await store.setOpenTask(id)
     await refresh().catch((err) => showError(err))
     loadRounds()
@@ -254,7 +261,7 @@ const ctx = {
   goNew(error = '', draft = '') {
     poller.stop()
     closeSheet()
-    Object.assign(state, { taskId: null, task: null, events: [], cursor: 0 })
+    Object.assign(state, { taskId: null, task: null, events: [], cursor: 0, generation: state.generation + 1 })
     store.setOpenTask(null)
     setTitle('')
     show(newTask, { error, draft })
@@ -268,8 +275,11 @@ const ctx = {
 
 async function refresh() {
   if (!state.taskId) return
+  const generation = state.generation
   try {
-    applyTask(await api.getTask(state.taskId, state.cursor))
+    const task = await api.getTask(state.taskId, state.cursor)
+    if (generation !== state.generation) return // se abrió otra cosa mientras llegaba
+    applyTask(task)
   } catch (err) {
     if (err.status === 404) return ctx.goNew()
     if (err.status === 401) return showAccess()
@@ -289,7 +299,7 @@ function applyTask(task) {
 
   if (task.status === 'read_failed') return ctx.goNew(task.read_notes.join(' '), task.request_text)
 
-  const screen = SCREEN_OF[task.status]
+  const screen = screenOf(task)
   if (screen !== state.screen) show(screen)
   else state.view.update?.(task, fresh)
 

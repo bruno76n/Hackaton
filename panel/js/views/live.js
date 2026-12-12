@@ -194,10 +194,13 @@ export function mount(root, ctx) {
 
 /** El texto del evento con la primera aparición del primer nombre en negritas. */
 function boldFirstName(text, name) {
-  const first = name.trim().split(/\s+/)[0]
-  const at = first ? text.indexOf(first) : -1
+  // El nombre completo si viene; si no, el primer nombre.
+  const full = name.trim()
+  const first = full.split(/\s+/)[0]
+  const who = full && text.includes(full) ? full : first
+  const at = who ? text.indexOf(who) : -1
   if (at < 0) return [text]
-  return [text.slice(0, at), h('b', {}, first), text.slice(at + first.length)]
+  return [text.slice(0, at), h('b', {}, who), text.slice(at + who.length)]
 }
 
 /** «No llamamos a Pedro ni a Diego porque …» para quienes no se llaman. */

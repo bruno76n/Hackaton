@@ -13,6 +13,7 @@ import asyncio
 import os
 import random
 import sys
+import uuid
 from dataclasses import replace
 from pathlib import Path
 
@@ -45,11 +46,17 @@ SAMPLE_CSV = Path(__file__).resolve().parents[2] / "referencias/ejemplos/agenda-
 SCRIPTS = ["reschedule", "confirm", "voicemail", "cancel", "no_answer", "reschedule"]
 
 
+RUN_ID = uuid.uuid4().hex[:8]
+
+
 class SimVoice(FakeVoice):
     async def start_call(self, *, to_number, variables, metadata):
         call_id = await super().start_call(
             to_number=to_number, variables=variables, metadata=metadata
         )
+        # Ids únicos entre arranques: la base del simulador puede traer llamadas viejas.
+        call_id = f"{call_id}_{RUN_ID}"
+        self.started[-1]["call_id"] = call_id
         asyncio.get_running_loop().create_task(self.play(call_id, len(self.started) - 1, metadata))
         return call_id
 

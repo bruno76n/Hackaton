@@ -43,6 +43,7 @@ READ_NOTE_TRUNCATED = "La lista tenía {total} personas; solo se tomaron las pri
 READ_NOTE_SLOTS_TRUNCATED = "Había más horarios; solo se tomaron los primeros {max}."
 
 EXCLUDED_DO_NOT_CALL = "Pidió que no le llamen"
+EXCLUDED_STOPPED = "No le llamamos porque se detuvo la ronda."
 APPROVE_COUNT_MISMATCH = "El número de llamadas no coincide con la lista: hay {n} para llamar."
 APPROVE_NOBODY = "No hay nadie para llamar en la lista."
 LIMIT_TASKS_PER_DAY = "Este código ya lanzó {max} encargos hoy, el máximo del demo."
@@ -76,7 +77,7 @@ def ev_outcome(status: str, name: str, note: str = "", slot_label: str = "") -> 
         "wrong_person": f"Contestó otra persona por {who}; se dejó recado",
         "do_not_call": f"{who} pidió que no le llamen",
         "other": f"{who}: {note}" if note else f"{who}: ver nota",
-        "voicemail": f"{who} no contestó · se dejó recado en buzón",
+        "voicemail": f"{who} no contestó; le dejamos recado",
         "no_answer": f"{who} no contestó",
         "failed": f"No se pudo llamar a {who}",
         "excluded": f"{who}: {note}" if note else f"{who} no se llama",

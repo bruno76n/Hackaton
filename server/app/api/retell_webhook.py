@@ -37,7 +37,7 @@ async def webhook(request: Request, background: BackgroundTasks) -> Response:
         return Response(status_code=204)
     if event.kind == "started":
         # Retell solo manda call_started cuando la llamada conecta: ya contestó.
-        if await repo.mark_answered(person["id"]):
+        if await repo.mark_answered(person["id"], event.call_id):
             await repo.add_event(
                 person["task_id"], "answered", messages.ev_answered(person["name"]), person["id"]
             )

@@ -70,6 +70,7 @@ export const T = {
     reading: 'Subiendo…',
     readHint: 'Primero te enseñamos lo que leímos. No llamamos a nadie hasta que tú lo digas.',
     readFailed: 'No pudimos leer tu lista.',
+    sampleFailed: 'No pudimos abrir la agenda de ejemplo. Intenta otra vez.',
   },
 
   review: {
