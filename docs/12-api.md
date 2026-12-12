@@ -34,6 +34,9 @@ Sin acceso. `{"ok": true, "version": "..."}`.
 
 ### `GET /v1/me`
 Valida el código. `{"label": "Jueces", "limits": {...}, "calling_hours": "8:00–21:00", "safe_mode": true}`.
+Además `calling_hours_label` («8:00 am a 9:00 pm», para mostrarlo tal cual) y
+`max_attempts_per_person` (2: una llamada y, si Retell no tenía línea, un
+reintento).
 
 ### `POST /v1/tasks`
 `multipart/form-data` con `business_name` (texto), `request_text` (texto) y
@@ -43,7 +46,8 @@ de fondo. También acepta crear sin archivo si el texto trae la lista.
 
 ### `GET /v1/tasks`
 Los últimos 10 encargos del código, para retomar uno: `[{id, status,
-business_name, goal_summary, counts, created_at}]`.
+business_name, request_text, goal_summary, counts, summary_line, created_at}]`.
+`request_text` es el título de cada ronda en «Tus rondas».
 
 ### `GET /v1/tasks/{id}?after_event={cursor}`
 El estado completo. Es lo que el panel sondea cada 2 segundos.
@@ -82,6 +86,14 @@ Campos además del ejemplo: `request_text`, `slot_minutes`, `file_name`,
 que pide `approve`; `null` en otros estados), en cada persona `phone_raw`,
 `note`, `included` (la casilla «Llamar»), `duration_s`, y en cada horario su
 `code` (`h1`, `h2`…, el que usa la llamada). Cada evento trae también `kind`.
+
+Campos de la v2 (pantalla «En vivo» y tablero): cada evento trae `person_id`
+(`null` si es del encargo, como `task_done`); cada persona, `call_started_at`
+(cuándo contestó; `null` mientras marca o si nunca conectó: en `calling` sin él
+está «Marcando», con él «En llamada»); cada horario, `day_label` («Jue 17»),
+`time_label` («4:00 pm»), y `person_id` y `person_name` de quien lo tiene
+apartado (`held`) o tomado (`taken`), `null` si está libre. Al conectar, el
+webhook agrega un evento `answered` («Contestó Ana López») con `person_id`.
 
 `events` trae solo los posteriores a `after_event`. `issues` lista
 problemas de la fila para la revisión (`invalid_phone`, `duplicate_phone`,

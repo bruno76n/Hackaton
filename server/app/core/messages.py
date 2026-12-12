@@ -61,6 +61,10 @@ def ev_calling(name: str) -> str:
     return f"Llamando a {first_name(name)}…"
 
 
+def ev_answered(name: str) -> str:
+    return f"Contestó {name.strip() or 'Sin nombre'}"
+
+
 def ev_outcome(status: str, name: str, note: str = "", slot_label: str = "") -> str:
     who = first_name(name)
     texts = {

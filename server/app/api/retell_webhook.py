@@ -1,8 +1,9 @@
 """Webhook de llamadas: verifica la firma, ignora repetidos y cierra a cada persona.
 
-Responde rápido (204) y deja lo pesado (cerrar, liberar horarios, lanzar la
-siguiente llamada) como tarea de fondo. El webhook nunca pisa un resultado que ya
-registró el agente: solo agrega duración, motivo de fin, grabación y resumen.
+Al conectar (`call_started`) guarda cuándo contestó y lo anuncia. Responde rápido
+(204) y deja lo pesado (cerrar, liberar horarios, lanzar la siguiente llamada) como
+tarea de fondo. El webhook nunca pisa un resultado que ya registró el agente: solo
+agrega duración, motivo de fin, grabación y resumen.
 """
 
 from uuid import UUID
@@ -11,6 +12,7 @@ from fastapi import APIRouter, BackgroundTasks, Request, Response
 from fastapi.responses import JSONResponse
 
 from app import dispatcher
+from app.core import messages
 from app.core.models import CallEvent
 from app.db import repo
 
@@ -33,7 +35,13 @@ async def webhook(request: Request, background: BackgroundTasks) -> Response:
         return Response(status_code=204)  # repetido: ya se procesó
     if person is None:
         return Response(status_code=204)
-    if event.kind == "ended":
+    if event.kind == "started":
+        # Retell solo manda call_started cuando la llamada conecta: ya contestó.
+        if await repo.mark_answered(person["id"]):
+            await repo.add_event(
+                person["task_id"], "answered", messages.ev_answered(person["name"]), person["id"]
+            )
+    elif event.kind == "ended":
         background.add_task(
             dispatcher.call_finished, person, event, request.app.state.settings, voice
         )

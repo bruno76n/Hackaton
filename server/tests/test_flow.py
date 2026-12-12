@@ -211,3 +211,53 @@ async def test_cancelar(client, started_app, status):
     r = await client.post(f"/v1/tasks/{task['id']}/cancel", headers=H)
     assert r.json()["status"] == "cancelled"
     assert (await client.post(f"/v1/tasks/{task['id']}/cancel", headers=H)).status_code == 409
+
+
+async def _started(client, call_id: str):
+    call = {"call_id": call_id, "call_status": "ongoing", "metadata": {}}
+    body, headers = signed({"event": "call_started", "call": call})
+    return await client.post("/retell/webhook", content=body, headers=headers)
+
+
+async def test_campos_para_la_pantalla_en_vivo(client, started_app):
+    voice = started_app.state.voice
+    before = len(voice.started)
+    task = await _approve(client, await _ready(client, 2))
+    a, b = (c["call_id"] for c in voice.started[before:])
+    p0 = _person(task, "Persona 0")
+    assert p0["call_started_at"] is None  # marcando
+
+    assert (await _started(client, a)).status_code == 204
+    assert (await _started(client, a)).status_code == 204  # repetido: un solo evento
+    offered = (await _fn(client, "get_available_slots", a, {})).json()["slots"]
+    await _fn(client, "hold_slot", a, {"slot_code": offered[0]["code"]})
+
+    task = (await client.get(f"/v1/tasks/{task['id']}", headers=H)).json()
+    p0 = _person(task, "Persona 0")
+    assert p0["call_started_at"] and _person(task, "Persona 1")["call_started_at"] is None
+    answered = [e for e in task["events"] if e["kind"] == "answered"]
+    assert [e["text"] for e in answered] == ["Contestó Persona 0"]
+    assert answered[0]["person_id"] == p0["id"]
+    held = next(s for s in task["slots"] if s["code"] == offered[0]["code"])
+    assert held["status"] == "held" and held["person_id"] == p0["id"]
+    assert held["person_name"] == "Persona 0"
+    assert held["day_label"] == "Jue 17" and held["time_label"] == "4:00 pm"
+    free = next(s for s in task["slots"] if s["status"] == "free")
+    assert free["person_id"] is None and free["person_name"] is None
+
+    await _fn(client, "confirm_slot", a, {"slot_code": offered[0]["code"]})
+    await _ended(client, a, "agent_hangup")
+    await _ended(client, b, "dial_no_answer")  # no conectó: nunca llega call_started
+    task = (await client.get(f"/v1/tasks/{task['id']}", headers=H)).json()
+    taken = next(s for s in task["slots"] if s["code"] == offered[0]["code"])
+    assert taken["status"] == "taken" and taken["person_name"] == "Persona 0"
+    assert _person(task, "Persona 1")["call_started_at"] is None
+
+
+async def test_tus_rondas_y_horario_de_llamadas(client):
+    task = await _create(client)
+    rows = (await client.get("/v1/tasks", headers=H)).json()
+    assert next(r for r in rows if r["id"] == task["id"])["request_text"] == REQUEST
+    me = (await client.get("/v1/me", headers=H)).json()
+    assert me["max_attempts_per_person"] == 2
+    assert " a " in me["calling_hours_label"] and me["calling_hours_label"].endswith("m")

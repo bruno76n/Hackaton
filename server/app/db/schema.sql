@@ -69,6 +69,8 @@ CREATE TABLE IF NOT EXISTS people (
     finished_at   timestamptz,
     updated_at    timestamptz NOT NULL DEFAULT now()
 );
+-- Cuándo contestó (Retell manda call_started solo si la llamada conecta).
+ALTER TABLE people ADD COLUMN IF NOT EXISTS call_started_at timestamptz;
 CREATE INDEX IF NOT EXISTS people_task_position ON people (task_id, position);
 CREATE INDEX IF NOT EXISTS people_task_status ON people (task_id, status);
 CREATE UNIQUE INDEX IF NOT EXISTS people_call_id ON people (call_id) WHERE call_id IS NOT NULL;

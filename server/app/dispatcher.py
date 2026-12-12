@@ -22,6 +22,8 @@ from app.voice.base import VoiceBusy, VoiceError, VoiceProvider
 log = logging.getLogger("ronda.dispatcher")
 
 STALE_CALL_SECONDS = 6 * 60
+# Cada persona se marca una vez; si Retell no tenía línea, se reintenta una sola vez más.
+MAX_ATTEMPTS_PER_PERSON = 2
 SWEEP_SECONDS = 20
 PURGE_DAYS = 7
 

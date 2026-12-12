@@ -344,7 +344,7 @@ async def requeue_once(person_id: UUID) -> bool:
     """`calling` → `queued` una sola vez (Retell no tenía lugar)."""
     row = await _one(
         """UPDATE people SET status = 'queued', requeued = true, call_id = NULL,
-             called_at = NULL, updated_at = now()
+             called_at = NULL, call_started_at = NULL, updated_at = now()
            WHERE id = %s AND status = 'calling' AND NOT requeued RETURNING id""",
         (person_id,),
     )
@@ -372,6 +372,16 @@ async def exclude_person(person_id: UUID, note: str) -> Row | None:
            WHERE id = %s AND status IN ('queued', 'calling') RETURNING *""",
         (note, person_id),
     )
+
+
+async def mark_answered(person_id: UUID) -> bool:
+    """Guarda cuándo contestó, solo la primera vez. True si era la primera."""
+    row = await _one(
+        """UPDATE people SET call_started_at = now(), updated_at = now()
+           WHERE id = %s AND call_started_at IS NULL RETURNING id""",
+        (person_id,),
+    )
+    return row is not None
 
 
 async def person_by_call_id(call_id: str) -> Row | None:

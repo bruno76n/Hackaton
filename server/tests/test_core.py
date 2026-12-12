@@ -1,6 +1,6 @@
 """Pruebas de la lógica pura: teléfonos, horarios y etiquetas, estados y motivos de fin."""
 
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -162,3 +162,9 @@ def test_resumen():
         "De 12: 7 confirmadas, 3 movidas, 1 canceló, 1 sin contestar."
     )
     assert messages.summary_line({"voicemail": 1, "wrong_person": 1}) == "De 2: 2 con recado."
+
+
+def test_etiquetas_cortas_del_tablero_y_horario():
+    moment = datetime(2026, 12, 16, 22, 30, tzinfo=ZoneInfo("UTC"))  # 4:30 pm en CDMX
+    assert slots.short_day_label(moment, "America/Mexico_City") == "Mié 16"
+    assert slots.hours_label(time(9), time(20)) == "9:00 am a 8:00 pm"

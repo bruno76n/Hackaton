@@ -19,6 +19,7 @@ async def task_view(task: dict, after_event: int, tz: str) -> dict:
     events = await repo.get_events(task["id"], after_event)
     counts = await repo.count_people_by_status(task["id"])
     slot_labels = {s["id"]: slots.moment_label(s["starts_at"], tz, now) for s in slot_rows}
+    names = {p["id"]: p["name"] for p in people}
     callable_count = counts.get("queued", 0) if task["status"] == "review" else None
     return {
         "id": str(task["id"]),
@@ -33,23 +34,36 @@ async def task_view(task: dict, after_event: int, tz: str) -> dict:
         "file_name": task["file_name"],
         "callable_count": callable_count,
         "people": [_person_view(p, slot_labels, tz, now) for p in people],
-        "slots": [
-            {
-                "id": str(s["id"]),
-                "code": s["code"],
-                "starts_at": s["starts_at"].isoformat(),
-                "label": slot_labels[s["id"]],
-                "status": s["status"],
-            }
-            for s in slot_rows
-        ],
+        "slots": [_slot_view(s, slot_labels, names, tz) for s in slot_rows],
         "counts": {"total": sum(n for st, n in counts.items() if st != "excluded"), **counts},
         "summary_line": messages.summary_line(counts),
         "events": [
-            {"id": e["id"], "kind": e["kind"], "text": e["text"], "at": e["created_at"].isoformat()}
+            {
+                "id": e["id"],
+                "kind": e["kind"],
+                "text": e["text"],
+                "at": e["created_at"].isoformat(),
+                "person_id": str(e["person_id"]) if e["person_id"] else None,
+            }
             for e in events
         ],
         "next_cursor": events[-1]["id"] if events else after_event,
+    }
+
+
+def _slot_view(s: dict, slot_labels: dict, names: dict, tz: str) -> dict:
+    """Un horario con su dueño (quien lo tiene apartado o tomado) y etiquetas cortas."""
+    owner = {"held": s["held_by"], "taken": s["taken_by"]}.get(s["status"])
+    return {
+        "id": str(s["id"]),
+        "code": s["code"],
+        "starts_at": s["starts_at"].isoformat(),
+        "label": slot_labels[s["id"]],
+        "day_label": slots.short_day_label(s["starts_at"], tz),
+        "time_label": slots.time_label(s["starts_at"].astimezone(ZoneInfo(tz))),
+        "status": s["status"],
+        "person_id": str(owner) if owner else None,
+        "person_name": names.get(owner) if owner else None,
     }
 
 
@@ -72,5 +86,6 @@ def _person_view(p: dict, slot_labels: dict, tz: str, now: datetime) -> dict:
         "outcome_note": p["outcome_note"],
         "summary": p["summary"] or "",
         "duration_s": p["duration_s"],
+        "call_started_at": p["call_started_at"].isoformat() if p["call_started_at"] else None,
         "issues": p["issues"],
     }

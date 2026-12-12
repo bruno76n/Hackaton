@@ -92,6 +92,7 @@ async def list_tasks(caller: CallerDep) -> list[dict]:
             "id": str(row["id"]),
             "status": row["status"],
             "business_name": row["business_name"],
+            "request_text": row["request_text"],
             "goal_summary": row["goal_summary"],
             "counts": row["counts"],
             "summary_line": messages.summary_line(row["counts"]) if row["counts"] else "",

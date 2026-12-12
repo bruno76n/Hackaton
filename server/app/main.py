@@ -18,6 +18,7 @@ from app.api import retell_functions, retell_webhook, tasks
 from app.api.access import CallerDep
 from app.api.errors import install_error_handlers
 from app.config import Settings, get_settings
+from app.core import slots
 from app.db import repo
 from app.db.pool import apply_schema, close_pool, open_pool
 from app.reader.claude import ClaudeReader
@@ -96,6 +97,8 @@ async def me(caller: CallerDep) -> dict:
             "max_upload_mb": settings.max_upload_mb,
         },
         "calling_hours": settings.calling_hours.replace("-", "–"),
+        "calling_hours_label": slots.hours_label(*settings.calling_window),
+        "max_attempts_per_person": dispatcher.MAX_ATTEMPTS_PER_PERSON,
         "safe_mode": settings.demo_safe_mode,
     }
 

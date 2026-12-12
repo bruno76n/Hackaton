@@ -8,7 +8,7 @@ apartar y confirmar viven en la base (db/repo.py); ver docs/22-horarios.md.
 import re
 import unicodedata
 from collections.abc import Callable, Iterable
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 WEEKDAYS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
@@ -76,6 +76,19 @@ def day_label(day: date, today: date) -> str:
     if day.month != today.month or abs((day - today).days) > 27:
         base += f" de {MONTHS[day.month - 1]}"
     return base
+
+
+def short_day_label(moment: datetime, tz: str) -> str:
+    """«Jue 17», «Mié 16»: el día de un horario para el tablero."""
+    local = moment.astimezone(ZoneInfo(tz))
+    return f"{WEEKDAYS[local.weekday()][:3].capitalize()} {local.day}"
+
+
+def hours_label(start: time, end: time) -> str:
+    """(09:00, 20:00) → «9:00 am a 8:00 pm»."""
+    today = date.today()
+    first, last = datetime.combine(today, start), datetime.combine(today, end)
+    return f"{time_label(first)} a {time_label(last)}"
 
 
 def moment_label(moment: datetime, tz: str, now: datetime) -> str:

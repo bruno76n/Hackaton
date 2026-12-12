@@ -58,7 +58,12 @@ class SimVoice(FakeVoice):
                 r = await c.post(f"/retell/functions/{name}?k=secreto", content=body, headers=h)
                 return r.json()
 
-            await asyncio.sleep(random.uniform(4, 8))
+            await asyncio.sleep(random.uniform(1.5, 3.5))  # marcando
+            if script != "no_answer":  # como Retell: call_started solo si conecta
+                started = {"call_id": call_id, "call_status": "ongoing", "metadata": metadata}
+                body, h = signed({"event": "call_started", "call": started})
+                await c.post("/retell/webhook", content=body, headers=h)
+            await asyncio.sleep(random.uniform(3, 6))  # en llamada
             reason = "agent_hangup"
             slots = []
             if script == "reschedule":
