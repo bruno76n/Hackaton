@@ -1,112 +1,137 @@
 # Ronda
 
-Le das a Ronda una lista de personas y un encargo, y un agente de voz les
-llama a todos al mismo tiempo, resuelve cada caso y te regresa la lista
-trabajada. Vive como panel en el lienzo de [Deska](https://deska.dev).
+**Das tu lista y lo que necesitas. Te regresamos la lista trabajada.**
 
-**La historia:** la doctora amaneció enferma y tiene ocho pacientes hoy.
-La recepcionista le toma foto a la agenda, la suelta en Ronda y escribe
-«La doctora no viene hoy. Pásalos al jueves o viernes en la tarde, de 4 a
-7». Revisa la lista que leyó Ronda, toca «Llamar» y mira cómo se llena:
-quién confirmó, quién pasó al jueves a las 5, quién no contestó. Al final
-guarda la lista para Excel.
+![Ronda: la lista trabajada](docs/img/ronda-web.png)
 
-![Ronda en vivo](panel/screenshots/3-en-vivo.png)
+Ronda hace por ti la ronda de llamadas. Le das la foto de tu agenda (o un
+Excel o CSV) y escribes en una frase lo que necesitas. Unos agentes de voz
+les llaman a todos al mismo tiempo, resuelven cada caso y te regresan la
+misma lista ya resuelta, con las citas nuevas listas para tu calendario. No
+es un chat: es un encargo que se entrega terminado.
 
-## Cómo instalar el panel
+## Para quién
 
-**Mientras Deska revisa el panel:**
+Consultorios, salones, talleres, escuelas: cualquiera con una agenda y gente
+a quien llamar. Nadie escribe prompts ni configura agentes.
+
+> La doctora amaneció enferma y tiene seis pacientes hoy. La recepcionista le
+> toma foto a la agenda y escribe «Pásalos al jueves o viernes en la tarde».
+> Revisa, aprueba, y en dos minutos tiene quién confirmó, a quién se movió y
+> a qué hora, y quién no contestó.
+
+## Pruébalo
+
+- **App web:** <https://ronda-demo.up.railway.app>
+- **Código de acceso:** viene en la descripción de la entrega.
+- Toca «Probar con una agenda de ejemplo» o sube tu propia foto, Excel o CSV.
+
+En modo demo Ronda lee cualquier lista y arma el plan completo, pero **solo
+llama a números autorizados**: las demás personas aparecen en la revisión
+con el aviso «En el demo solo llamamos a números autorizados».
+
+## Instalar en Deska
 
 1. Descarga o clona este repositorio.
-2. En Deska: Marketplace › Tuyos › Mis paneles › Crear un panel › «Cargar
-   una carpeta» y elige la carpeta `panel/`.
-3. Abre el panel en el lienzo y escribe el código de acceso del demo.
+2. En Deska: **Marketplace › Tuyos › Mis paneles › Crear un panel › «Cargar
+   una carpeta»** y elige la carpeta `panel/`.
+3. Abre el panel «Ronda» en el lienzo y escribe el código de acceso.
 
-**Cuando Deska lo apruebe:** busca «Ronda» en Descubrir e instálalo.
+Para el tablero de agentes, repite los pasos con la carpeta `panel-agents/`
+(«Ronda para agentes»; necesita Deska de escritorio 2.9.0 o posterior).
 
-## Usarlo desde un agente (MCP)
+Cuando Deska los apruebe: busca «Ronda» en **Descubrir** e instálalo.
 
-Ronda también es un servidor MCP en `/mcp`, con el mismo código de acceso.
-Un agente (por ejemplo, Claude Code en la terminal o dentro de Deska) puede
-crear una ronda, mostrarte la lista, lanzar las llamadas cuando digas que sí y
-seguir el avance. El encargo aparece también en el panel.
+## Usarlo desde un agente
+
+Ronda también es un servidor MCP. Conéctalo a Claude Code (en la terminal o
+en una tarea de Deska):
 
 ```bash
 claude mcp add --transport http ronda https://ronda-demo.up.railway.app/mcp \
   --header "X-Access-Code: <tu código>"
 ```
 
-Luego pídele, por ejemplo: «Crea una ronda para el Consultorio Ruiz con estas
-2 personas y confírmales la cita de mañana». Herramientas: `create_task`,
-`get_task`, `exclude_people`, `start_calls` (siempre después de que confirmes),
-`wait_for_updates` y `cancel_task`. Detalle en [docs/40-mcp.md](docs/40-mcp.md).
-
-### El tablero «Ronda para agentes»
-
-Un segundo panel, en `panel-agents/`, sin red: un tablero en el lienzo que
-llena tu agente. El agente crea la ronda con el MCP y la muestra ahí; tú
-quitas a quien no quieras llamar y apruebas en el tablero; el agente lanza
-las llamadas y el tablero se va llenando hasta el resumen. Se carga igual que
-el otro (carpeta `panel-agents/`) y a tu agente le das
-[panel-agents/COMO-USAR.md](panel-agents/COMO-USAR.md). Detalle en
-[docs/41-panel-agentes.md](docs/41-panel-agentes.md).
-
-![Ronda para agentes, por aprobar](panel-agents/screenshots/1.png)
+Y pídele, por ejemplo: «Aquí está la agenda de hoy del consultorio. La
+doctora no viene: muéstrame la lista en Ronda para agentes y, cuando apruebe,
+pásalos al jueves en la tarde». El agente crea la ronda, te la muestra en el
+lienzo, espera a que apruebes ahí y la va llenando hasta el resumen. Las
+instrucciones para el agente están en
+[panel-agents/COMO-USAR.md](panel-agents/COMO-USAR.md); las herramientas, en
+[docs/40-mcp.md](docs/40-mcp.md).
 
 ## Cómo funciona por dentro
 
-1. El **panel** (HTML, CSS y JS sin compilar) manda la foto, el Excel o el
-   CSV y el encargo al servidor, y sondea cada 2 segundos.
-2. El **servidor** (FastAPI en Railway, Postgres en Neon) es la única
-   fuente de verdad.
-3. **Claude** lee la lista y el encargo y los convierte en personas,
-   horarios libres e instrucciones para la llamada.
-4. **Retell** hace las llamadas (línea de Telnyx). A mitad de la llamada
-   pide horarios, aparta uno y lo confirma; ningún horario se da dos veces.
-5. Cada resultado llega al panel en vivo, y al final se guarda en CSV.
-
-```
-Panel (Deska) ──HTTPS──► Servidor (FastAPI) ──► Claude (lee la lista)
-      ▲                        │   ▲
-      └── sondeo cada 2 s ─────┘   └── funciones y webhooks ── Retell ── Telnyx
-                               │
-                           Postgres
+```mermaid
+flowchart LR
+    A["Foto, Excel o CSV<br/>+ el pedido en una frase"] --> B["Agente lector<br/>(Claude)"]
+    B --> C["Plan que revisas<br/>y apruebas"]
+    C --> D1["Agente de voz 1"]
+    C --> D2["Agente de voz 2"]
+    C --> D3["Agente de voz N"]
+    D1 <--> H[("Horarios compartidos<br/>(Postgres)")]
+    D2 <--> H
+    D3 <--> H
+    D1 --> R["Lista trabajada<br/>y calendario (.ics)"]
+    D2 --> R
+    D3 --> R
 ```
 
-Más detalle en [docs/10-arquitectura.md](docs/10-arquitectura.md).
+- **El agente lector** (Claude) lee la foto o el archivo y el pedido, y
+  decide el plan: a quién llamar, qué horarios ofrecer y qué decirle a cada
+  quien. Marca lo que no cuadra: teléfonos incompletos, repetidos o sin
+  teléfono.
+- **Tú apruebas.** Nadie recibe una llamada antes.
+- **Un agente de voz por persona** (Retell), todos al mismo tiempo. A mitad
+  de la llamada usa sus herramientas: consultar horarios libres, apartar uno,
+  confirmarlo y registrar el resultado.
+- **Se coordinan por los horarios compartidos:** apartar es atómico en
+  Postgres, así que si dos personas piden el mismo horario a la vez, solo uno
+  lo gana y el otro agente ofrece otro al instante. Un apartado que no se
+  confirma se libera solo a los dos minutos.
+- **Lo ves en vivo:** cada llamada y el tablero de horarios. Al final, la
+  lista trabajada (Te tocan a ti, Listos, Sin respuesta), «Guardar lista»
+  (CSV) y «Agregar a mi calendario» (`.ics` con las citas movidas).
+
+Hecho con FastAPI y Postgres (Neon) en Railway, Claude para leer, Retell para
+la voz y Telnyx para la línea. El panel es HTML, CSS y JS sin compilar; la
+app web y el panel de Deska son el mismo código. Más detalle en
+[docs/10-arquitectura.md](docs/10-arquitectura.md).
+
+## Capturas
+
+| En vivo | Lista trabajada | Ronda para agentes |
+|---|---|---|
+| ![En vivo](docs/img/en-vivo.png) | ![Lista trabajada](docs/img/lista-trabajada.png) | ![Ronda para agentes](docs/img/agentes.png) |
 
 ## Correr tu propio servidor
 
-Variables en [`server/.env.example`](server/.env.example) (explicadas en
-[docs/60-despliegue.md](docs/60-despliegue.md)).
+Variables en [`server/.env.example`](server/.env.example), explicadas en
+[docs/60-despliegue.md](docs/60-despliegue.md).
 
 ```bash
 cd server
 uv sync
-uv run uvicorn app.main:app --reload                       # servidor local
-uv run pytest                                              # pruebas (Postgres en TEST_DATABASE_URL)
-uv run python -m app.voice.setup_retell                    # crear o actualizar el agente en Retell
-uv run python -m app.voice.setup_retell --import-number    # importar el número de Telnyx a Retell
+uv run uvicorn app.main:app --reload                     # servidor local
+uv run pytest                                            # pruebas (TEST_DATABASE_URL)
+uv run python -m app.voice.setup_retell                  # crear o actualizar el agente de voz
+uv run python -m app.voice.setup_retell --import-number  # importar el número de Telnyx
 ```
 
-Para trabajar en tu máquina (Postgres de pruebas, variables, cargar los
-paneles) sigue [docs/66-local.md](docs/66-local.md). Para probar todo sin
-llaves ni llamadas reales está el [simulador](scripts/simulador/LEEME.md).
-
-En Railway: proyecto desde este repositorio, rama `main`, carpeta raíz
-`server/` (trae su `Dockerfile` y `railway.json`). El host público va en
-`panel/panel.json` (`network`) y en `panel/js/config.js`.
+Para probar todo sin llaves ni llamadas reales está el
+[simulador](scripts/simulador/LEEME.md). En Railway: carpeta raíz `server/`
+(trae su `Dockerfile` y `railway.json`).
 
 ## Límites del demo
 
 - **Modo seguro** (`DEMO_SAFE_MODE=true`): solo se llama a los números de
   `TEST_PHONE_NUMBERS` y `ALLOWED_DEMO_NUMBERS`.
-- Se entra con un **código de acceso** (`ACCESS_CODES`); cada código solo
-  ve sus encargos.
-- Topes: 20 personas por encargo, 10 encargos por código al día, 150
-  llamadas al día, 5 llamadas a la vez, y solo en el horario permitido
-  (`CALLING_HOURS`, por defecto 8:00 a 21:00, hora de la Ciudad de México).
-- Los encargos se borran a los 7 días.
+- Se entra con un **código de acceso** (`ACCESS_CODES`); cada código solo ve
+  sus rondas.
+- Topes: 20 personas por ronda, 10 rondas por código al día, 150 llamadas al
+  día, 5 llamadas a la vez, y solo en horario permitido (por omisión de 8:00
+  a 21:00, hora de la Ciudad de México).
+- Las rondas se borran a los 7 días.
 
 ---
 
