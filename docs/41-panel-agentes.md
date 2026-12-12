@@ -80,6 +80,11 @@ necesita `read_approval`) lo hace una tarea de Claude Code dentro de Deska.
    (panel).
 6. Al final, `update_rows` con el resumen, y el agente lo reporta.
 
+En vivo, una fila en `calling` dice «Marcando» sin marca hasta que en `events`
+llega «Contestó <nombre>» (el texto de `messages.ev_answered`); entonces va en
+amarillo, «En llamada». Si ese texto cambia, cambia también `answered()` en
+`panel-agents/js/views.js`.
+
 Las instrucciones para el agente van en `panel-agents/COMO-USAR.md` (un
 texto que la persona le puede pegar a su agente o que el agente lee), y el
 `agent.summary` del `panel.json` las resume en una línea.
