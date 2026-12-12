@@ -1,161 +1,192 @@
-// Pantalla «Nuevo encargo»: quién llama, la lista (soltar, pegar o elegir un
-// archivo), qué se necesita y «Preparar». Abajo, los encargos recientes para
-// retomar uno. Si el último encargo no se pudo leer, el error sale arriba.
+// Pantalla «Nueva»: qué necesitas (con ideas que llenan el campo), tu lista
+// (soltar, pegar, elegir o la agenda de ejemplo), de parte de quién llamamos y
+// «Leer lista». Todavía no se llama a nadie: el servidor lee la lista y la
+// siguiente pantalla la enseña para revisarla. Si la lectura anterior falló, el
+// error del servidor sale arriba.
 
 import { api } from '../api.js'
 import { store } from '../store.js'
 import { T } from '../texts.js'
-import { clear, h } from '../ui.js'
+import { clear, h, icon } from '../ui.js'
 
 const ACCEPT = '.jpg,.jpeg,.png,.heic,.heif,.webp,.xlsx,.csv,.txt'
+const SAMPLE_URL = 'assets/agenda-ejemplo.jpg'
+// Imágenes que el navegador sabe pintar como miniatura (HEIC no).
+const PREVIEWABLE = /^image\/(png|jpeg|webp|gif)$/
 
-export function mount(root, ctx, { error: initialError = '' } = {}) {
+/** Qué tipo de archivo es, para el texto chico debajo del nombre. */
+function kindOf(file) {
+  const ext = file.name.split('.').pop().toLowerCase()
+  if (file.type.startsWith('image/') || ['jpg', 'jpeg', 'png', 'heic', 'heif', 'webp'].includes(ext)) return 'image'
+  if (ext === 'xlsx') return 'sheet'
+  if (ext === 'csv') return 'csv'
+  return 'other'
+}
+
+export function mount(root, ctx, { error: readError = '', draft = '' } = {}) {
   let file = null
-  let previewUrl = null
+  let previewUrl = null // de esta pantalla hasta que se entrega a app.js
 
-  const who = h('input', {
-    class: 'input', id: 'who', maxlength: 200, autocomplete: 'off', placeholder: T.new.whoPlaceholder,
+  // 1. El pedido
+  const request = h('textarea', {
+    id: 'req', class: 'req', rows: 3, maxlength: 4000, placeholder: T.new.placeholder, oninput: refresh,
+    value: draft,
   })
-  store.getBusinessName().then((name) => {
-    if (name && !who.value) who.value = name
-  })
-
-  const picker = h('input', {
-    type: 'file', accept: ACCEPT, hidden: true, onchange: () => choose(picker.files[0]),
-  })
-  const dropBody = h('div', { class: 'drop-body' })
-  const drop = h(
+  const ideas = h(
     'div',
-    {
-      class: 'drop',
-      ondragover: (e) => (e.preventDefault(), drop.classList.add('over')),
-      ondragleave: () => drop.classList.remove('over'),
-      ondrop: (e) => {
-        e.preventDefault()
-        drop.classList.remove('over')
-        choose(e.dataTransfer.files[0])
-      },
-    },
-    dropBody,
-    picker,
+    { class: 'ideas' },
+    h('span', {}, T.new.ideas),
+    T.new.examples.map((text) =>
+      h(
+        'button',
+        { class: 'lnk', type: 'button', onclick: () => ((request.value = text), refresh(), request.focus()) },
+        text,
+      ),
+    ),
   )
+
+  // 2. La lista
+  const picker = h('input', {
+    type: 'file', accept: ACCEPT, hidden: true,
+    onchange: () => {
+      if (picker.files[0]) choose(picker.files[0])
+      picker.value = ''
+    },
+  })
+  const drop = h('div', {
+    class: 'drop', 'aria-labelledby': 'list-h',
+    ondragover: (e) => (e.preventDefault(), drop.classList.add('over')),
+    ondragleave: () => drop.classList.remove('over'),
+    ondrop: (e) => {
+      e.preventDefault()
+      drop.classList.remove('over')
+      if (e.dataTransfer.files[0]) choose(e.dataTransfer.files[0])
+    },
+  })
 
   function choose(chosen) {
     if (previewUrl) URL.revokeObjectURL(previewUrl)
-    file = chosen ?? null
-    previewUrl = file && /^image\/(png|jpeg|webp|gif)$/.test(file.type) ? URL.createObjectURL(file) : null
+    file = chosen
+    previewUrl = file && PREVIEWABLE.test(file.type) ? URL.createObjectURL(file) : null
+    error.textContent = ''
     renderDrop()
+    refresh()
+  }
+
+  async function useSample(event) {
+    const link = event.currentTarget
+    link.disabled = true
+    error.textContent = ''
+    try {
+      const response = await fetch(SAMPLE_URL)
+      if (!response.ok) throw new Error(`${SAMPLE_URL}: ${response.status}`)
+      const blob = await response.blob()
+      choose(new File([blob], T.new.sampleFile, { type: 'image/jpeg' }))
+    } catch (err) {
+      error.textContent = err.message
+      link.disabled = false
+    }
   }
 
   function renderDrop() {
-    drop.classList.toggle('has-file', Boolean(file))
+    drop.classList.toggle('filled', Boolean(file))
     if (!file) {
       clear(
-        dropBody,
-        h('p', {}, T.new.drop),
-        h('button', { class: 'link', type: 'button', onclick: () => picker.click() }, T.new.pick),
+        drop,
+        h('div', { class: 'ic' }, icon('up')),
+        h(
+          'div',
+          { class: 'txt' },
+          h('b', {}, T.new.dropTitle),
+          h('span', {}, T.new.dropHint),
+          h('button', { class: 'lnk', type: 'button', onclick: useSample }, T.new.sampleLink),
+        ),
+        h('button', { class: 'btn ghost', type: 'button', onclick: () => picker.click() }, T.new.pick),
+        picker,
       )
       return
     }
+    const kind = kindOf(file)
     clear(
-      dropBody,
-      previewUrl ? h('img', { class: 'thumb', src: previewUrl, alt: '' }) : null,
-      h('span', { class: 'file-name' }, file.name),
-      h('button', { class: 'link', type: 'button', onclick: () => choose(null) }, T.new.removeFile),
+      drop,
+      previewUrl
+        ? h('img', { class: 'thumb', src: previewUrl, alt: '' })
+        : h('div', { class: 'ic file-ext', 'aria-hidden': 'true' }, file.name.split('.').pop().toLowerCase()),
+      h('div', { class: 'txt' }, h('b', {}, file.name), h('span', {}, T.new.fileKind[kind])),
+      h(
+        'button',
+        { class: 'btn ghost sm', type: 'button', onclick: () => (choose(null), drop.querySelector('.btn')?.focus()) },
+        T.new.remove,
+      ),
     )
   }
   renderDrop()
 
-  // Pegar una imagen o un archivo con el panel enfocado. El texto pegado sigue normal.
+  // Pegar un archivo (una foto copiada, un CSV) con la pantalla abierta. El texto pegado sigue normal.
   function onPaste(event) {
     const pasted = event.clipboardData?.files?.[0]
-    if (pasted) {
-      event.preventDefault()
-      choose(pasted)
-    }
+    if (!pasted) return
+    event.preventDefault()
+    choose(pasted)
   }
   document.addEventListener('paste', onPaste)
 
-  const what = h('textarea', {
-    class: 'input', id: 'what', rows: 3, maxlength: 4000, placeholder: T.new.whatPlaceholder,
+  // 3. De parte de quién
+  const from = h('input', {
+    id: 'from', class: 'inp from', maxlength: 200, autocomplete: 'organization',
+    placeholder: T.new.fromPlaceholder, oninput: refresh,
   })
-  const examples = h(
-    'div',
-    { class: 'examples' },
-    T.new.examples.map((text) =>
-      h('button', { class: 'chip', type: 'button', onclick: () => ((what.value = text), what.focus()) }, text),
-    ),
-  )
-
-  const error = h('p', { class: 'error', role: 'alert' })
-  const button = h('button', { class: 'button primary', type: 'submit' }, T.new.button)
-
-  async function submit(event) {
-    event.preventDefault()
-    const requestText = what.value.trim()
-    if (!requestText) {
-      error.textContent = file ? T.new.needText : T.new.needList
-      what.focus()
-      return
+  store.getBusinessName().then((name) => {
+    if (name && !from.value) {
+      from.value = name
+      refresh()
     }
+  })
+
+  // 4. Leer lista
+  const error = h('p', { class: 'err', role: 'alert' })
+  const readButton = h('button', { class: 'btn primary lg', type: 'button', onclick: read }, T.new.read)
+
+  function refresh() {
+    readButton.disabled = !(request.value.trim() && file && from.value.trim())
+  }
+
+  async function read() {
+    const businessName = from.value.trim()
+    const requestText = request.value.trim()
     error.textContent = ''
-    button.disabled = true
-    button.textContent = T.new.sending
+    readButton.disabled = true
+    readButton.textContent = T.new.reading
     try {
-      const businessName = who.value.trim()
       const created = await api.createTask({ businessName, requestText, file })
       store.setBusinessName(businessName)
-      const preview = previewUrl
-      previewUrl = null // ahora es de la pantalla «Leyendo»
-      ctx.openTask(created.id, { preview })
+      const upload = { url: previewUrl, name: file.name }
+      previewUrl = null // ahora es de app.js
+      ctx.openTask(created.id, { upload })
     } catch (err) {
       error.textContent = err.message
-      button.disabled = false
-      button.textContent = T.new.button
+      readButton.textContent = T.new.read
+      refresh()
     }
   }
 
-  const recent = h('ul', { class: 'recent' })
-  api.listTasks().then(
-    (tasks) => {
-      if (!tasks.length) return clear(recent, h('li', { class: 'muted' }, T.new.noRecent))
-      clear(
-        recent,
-        tasks.map((task) =>
-          h(
-            'li',
-            {},
-            h(
-              'button',
-              { class: 'recent-item', type: 'button', onclick: () => ctx.openTask(task.id) },
-              h('span', { class: 'recent-title' }, task.goal_summary || task.business_name || T.product),
-              h('span', { class: 'recent-meta' }, T.taskStatus[task.status] ?? task.status),
-              task.summary_line ? h('span', { class: 'recent-summary' }, task.summary_line) : null,
-            ),
-          ),
-        ),
-      )
-    },
-    () => recent.remove(),
-  )
-
   root.append(
     h(
-      'form',
-      { class: 'screen', onsubmit: submit },
-      h('h1', {}, T.new.title),
-      initialError ? h('p', { class: 'notice bad' }, h('strong', {}, T.new.readFailed), ' ', initialError) : null,
-      h('label', { class: 'label', for: 'who' }, T.new.who),
-      who,
+      'section',
+      { class: 'scr new' },
+      readError ? h('p', { class: 'err read-failed', role: 'alert' }, h('b', {}, T.new.readFailed), ' ', readError) : null,
+      h('label', { class: 'q', for: 'req' }, T.new.question),
+      request,
+      ideas,
+      h('span', { class: 'field-h', id: 'list-h' }, T.new.list),
       drop,
-      h('label', { class: 'label', for: 'what' }, T.new.what),
-      what,
-      examples,
+      h('label', { class: 'field-h', for: 'from' }, T.new.from),
+      from,
+      h('div', { class: 'actions' }, readButton, h('p', { class: 'fine' }, T.new.readHint)),
       error,
-      h('div', { class: 'actions' }, button),
     ),
-    h('section', { class: 'screen' }, h('h2', {}, T.new.recent), recent),
   )
+  refresh()
 
   return {
     destroy() {

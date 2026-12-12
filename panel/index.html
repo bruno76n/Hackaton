@@ -1,17 +1,27 @@
 <!doctype html>
-<!-- Página del panel Ronda. El SDK de Deska va primero como script clásico; el
-     resto es un módulo ES que arranca en js/app.js. -->
-<html lang="es-MX">
+<!-- Ronda: la misma página para el panel de Deska y la app web. El SDK va primero
+     como script clásico (en Deska lo pone la app; en la web, el servidor); el resto
+     es un módulo ES que arranca en js/app.js. -->
+<html lang="es-MX" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Ronda</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 40c14-3 30-4 48-3' stroke='%23FFE53B' stroke-width='22' stroke-linecap='round' fill='none'/%3E%3Cpath d='M24 46V24m0 8c3-6 8-8 15-7' stroke='%23131B3B' stroke-width='7' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="fonts/fonts.css" />
     <link rel="stylesheet" href="css/app.css" />
     <script src="/__deska/sdk.js"></script>
     <script type="module" src="js/app.js"></script>
   </head>
   <body>
+    <div class="app" id="shell">
+      <div class="app-in is-access" id="appIn">
+        <aside class="side" id="side"></aside>
+        <header class="topbar" id="topbar"></header>
+        <main class="main" id="app"></main>
+      </div>
+      <div class="sheet-r" id="sheet" hidden></div>
+    </div>
     <p id="offline" class="offline" role="status" hidden></p>
-    <main id="app"></main>
   </body>
 </html>

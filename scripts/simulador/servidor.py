@@ -13,6 +13,7 @@ import asyncio
 import os
 import random
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 SERVER_DIR = Path(__file__).resolve().parents[2] / "server"
@@ -27,6 +28,9 @@ os.environ.update(
     CALLING_HOURS="00:00-23:59",
     RETELL_API_KEY="",
     PUBLIC_BASE_URL="",
+    # Sin topes diarios: en el simulador se prueba muchas veces al día.
+    MAX_TASKS_PER_CODE_PER_DAY="1000",
+    MAX_CALLS_PER_DAY="10000",
 )
 
 import httpx  # noqa: E402
@@ -37,6 +41,7 @@ from tests.fakes import FakeReader, FakeVoice, signed  # noqa: E402
 
 PORT = int(os.environ.get("SIM_PORT", "8000"))
 BASE = f"http://127.0.0.1:{PORT}"
+SAMPLE_CSV = Path(__file__).resolve().parents[2] / "referencias/ejemplos/agenda-ejemplo.csv"
 SCRIPTS = ["reschedule", "confirm", "voicemail", "cancel", "no_answer", "reschedule"]
 
 
@@ -94,6 +99,16 @@ class SimVoice(FakeVoice):
             await c.post("/retell/webhook", content=body, headers=h)
 
 
-main.build_reader = lambda settings: FakeReader()
+class SimReader(FakeReader):
+    """El lector falso solo entiende CSV; una foto (sin texto) se lee como la agenda de
+    ejemplo, para probar «Probar con una agenda de ejemplo» de punta a punta."""
+
+    async def read(self, *, file, **kwargs):
+        if file is not None and not file.text:
+            file = replace(file, text=SAMPLE_CSV.read_text())
+        return await super().read(file=file, **kwargs)
+
+
+main.build_reader = lambda settings: SimReader()
 main.build_voice = lambda settings: SimVoice()
 uvicorn.run(main.app, host="127.0.0.1", port=PORT, log_level="warning")
