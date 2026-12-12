@@ -29,3 +29,6 @@ agenda-video*.png
 # Dependencias de los scripts de prueba (scripts/package.json)
 node_modules/
 package-lock.json
+
+# Capturas que dejan los recorridos del simulador si no se les da carpeta
+capturas-*/
