@@ -87,6 +87,8 @@ await page.screenshot({ path: `${shots}/1-por-aprobar.png` })
 // 3. La persona quita a Luis y aprueba en el lienzo.
 await page.getByRole('checkbox', { name: 'Llamar: Luis Hernández' }).uncheck()
 await page.getByRole('button', { name: /Aprobar 2 llamadas/ }).click()
+await page.getByRole('button', { name: 'Sí, aprobar' }).waitFor()
+await page.screenshot({ path: `${shots}/1b-confirmar.png` })
 await page.getByRole('button', { name: 'Sí, aprobar' }).click()
 await page.waitForSelector('.notice.good')
 await page.screenshot({ path: `${shots}/2-aprobada.png` })
@@ -101,7 +103,7 @@ assert(ready.callable_count === r.result.approved_count, 'el conteo del servidor
 await mcp('start_calls', { task_id: task.id, confirm_count: ready.callable_count })
 
 // 5. Sigue la ronda y llena el tablero.
-let cursor = 0, status = 'calling', n = 0
+let cursor = 0, status = 'calling', n = 0, shotLive = false
 while (status === 'calling') {
   const u = await mcp('wait_for_updates', { task_id: task.id, after_event: cursor, timeout_s: 10 })
   cursor = u.next_cursor; status = u.status
@@ -114,7 +116,22 @@ while (status === 'calling') {
   })
   assert(r.result?.ok, 'update_rows ' + JSON.stringify(r))
   console.log('update_rows', ++n, u.status, '|', u.summary_line, '| eventos nuevos:', u.events.length)
-  if (n === 1) { await page.waitForTimeout(500); await page.screenshot({ path: `${shots}/3-en-vivo.png` }) }
+  if (n === 1) {
+    // Recién lanzadas: «Marcando», sin marcatextos (nadie ha contestado).
+    await page.waitForTimeout(300)
+    const dialing = await page.locator('.c-label', { hasText: 'Marcando' }).count()
+    console.log('marcando sin marca:', dialing, '| amarillas:', await page.locator('.mk.y').count())
+    assert(dialing > 0 && (await page.locator('.mk.y').count()) === 0, 'marcando va sin marca')
+  }
+  // La primera vez que alguien contesta y sigue en llamada: amarillo y «En llamada».
+  const talking = u.people.filter((p) => p.status === 'calling' && u.events.some((e) => e.text === `Contestó ${p.name}`))
+  if (!shotLive && talking.length) {
+    shotLive = true
+    await page.waitForTimeout(700)
+    console.log('en llamada:', talking.map((p) => p.name).join(', '), '| amarillas:', await page.locator('.mk.y').count())
+    assert((await page.locator('.mk.y').count()) >= talking.length, 'quien contestó va en amarillo')
+    await page.screenshot({ path: `${shots}/3-en-vivo.png` })
+  }
 }
 await page.waitForTimeout(400)
 await page.screenshot({ path: `${shots}/4-resultado.png` })

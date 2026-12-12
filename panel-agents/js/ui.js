@@ -50,15 +50,16 @@ const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').match
  * Qué marca lleva una persona del tablero según su estado (tabla de
  * docs/32-diseno.md): 'y' amarillo (en llamada), 'g' verde (resuelto), 'strike'
  * tachado (canceló o no quiere), 'p' rosa (te toca a ti), 's' gris lápiz (sin
- * respuesta), 'off' quitada a propósito (sin marca, en --ink-3) o '' (en cola).
- * El tablero no guarda cuándo contestó la persona, así que «calling» va en amarillo.
+ * respuesta), 'off' quitada a propósito (sin marca, en --ink-3) o '' (en cola o
+ * marcando). Como en el panel «Ronda», el amarillo es solo para quien ya contestó
+ * (`person.answered`, que calcula views.js con los avisos del tablero).
  */
 export function markOf(person, excluded = []) {
   if (person.issue) return 'p'
   if (excluded.includes(person.position)) return 'off'
   switch (person.status) {
     case 'calling':
-      return 'y'
+      return person.answered ? 'y' : ''
     case 'confirmed':
     case 'rescheduled':
     case 'notified':
@@ -105,7 +106,11 @@ export function setMark(host, mark, { instant = false } = {}) {
   host.classList.remove('strike', 'on')
   host.querySelector('svg')?.remove()
   label.classList.remove('r', 'g', 'p', 's')
-  if (mark === 'y') return label.classList.add('y')
+  if (mark === 'y') {
+    if (quiet) label.classList.add('y')
+    else requestAnimationFrame(() => requestAnimationFrame(() => label.classList.add('y')))
+    return
+  }
   if (!mark || mark === 'off') return label.classList.remove('y')
   // Resuelto, rosa o lápiz: el color nuevo barre encima del amarillo si lo había.
   label.classList.add(mark)

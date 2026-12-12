@@ -11,8 +11,22 @@ import { confirmInline, h, markOf, marked, setMark, tickBox, wave } from './ui.j
 const NO_ANSWER = new Set(['no_answer', 'voicemail'])
 const PENDING = new Set(['queued', 'calling', 'excluded'])
 
-/** Estados de la última pintura, para que el marcatextos barra solo en las filas que cambiaron. */
-let lastStatus = new Map()
+/** Marcas de la última pintura, para que el marcatextos barra solo en las filas que cambiaron. */
+let lastMark = new Map()
+
+/**
+ * Si la persona en llamada ya contestó. El tablero no guarda la hora en que
+ * contestó (sus esquemas no cambian), pero el servidor manda el aviso
+ * «Contestó <nombre>» (messages.ev_answered) y el agente lo copia en `events`.
+ * Sin ese aviso la fila dice «Marcando» y va sin marca, como en el panel «Ronda».
+ */
+function answered(p, board) {
+  return p.status === 'calling' && board.events.includes(`Contestó ${(p.name || '').trim() || 'Sin nombre'}`)
+}
+
+function markFor(p, board) {
+  return markOf({ ...p, answered: answered(p, board) }, board.excluded)
+}
 
 export function render(board, ctx) {
   const screen =
@@ -20,7 +34,7 @@ export function render(board, ctx) {
       : board.stage === 'review' ? review(board, ctx)
         : board.stage === 'approved' ? approved(board, ctx)
           : live(board)
-  lastStatus = new Map(board.people.map((p) => [p.position, p.status]))
+  lastMark = new Map(board.people.map((p) => [p.position, markFor(p, board)]))
   return screen
 }
 
@@ -57,10 +71,10 @@ function heading(title, board) {
 
 /** El nombre con su marca; si el estado cambió desde la última pintura, el color nuevo barre. */
 function nameOf(p, board) {
-  const mark = markOf(p, board.excluded)
-  const before = lastStatus.get(p.position)
-  if (before === undefined || before === p.status) return marked(p.name || '—', mark)
-  const host = marked(p.name || '—', markOf({ ...p, status: before }, board.excluded))
+  const mark = markFor(p, board)
+  const before = lastMark.get(p.position)
+  if (before === undefined || before === mark) return marked(p.name || '—', mark)
+  const host = marked(p.name || '—', before)
   setMark(host, mark)
   return host
 }
@@ -153,16 +167,19 @@ function approved(board, ctx) {
 
 function live(board) {
   const count = (statuses) => board.people.filter((p) => statuses(p.status)).length
-  const calling = count((s) => s === 'calling')
+  const talking = board.people.filter((p) => answered(p, board)).length
+  const dialing = count((s) => s === 'calling') - talking
   const noAnswer = count((s) => NO_ANSWER.has(s))
   const finished = count((s) => !PENDING.has(s) && !NO_ANSWER.has(s))
   const waiting = count((s) => s === 'queued')
   const title = board.stage === 'done' ? T.live.done : board.stage === 'cancelled' ? T.live.cancelled : T.live.title
   const shown = board.people.filter((p) => p.status !== 'excluded')
+  const skipped = board.people.filter((p) => p.status === 'excluded').map((p) => p.name || '—')
   const tally = [
-    board.stage === 'calling' ? T.live.calling(calling) : null,
-    T.live.finished(finished),
-    T.live.noAnswer(noAnswer),
+    dialing ? T.live.dialing(dialing) : null,
+    talking ? T.live.talking(talking) : null,
+    finished || !(dialing || talking || noAnswer || waiting) ? T.live.finished(finished) : null,
+    noAnswer ? T.live.noAnswer(noAnswer) : null,
     waiting ? T.live.waiting(waiting) : null,
   ].filter(Boolean)
 
@@ -173,6 +190,7 @@ function live(board) {
     board.summary_line ? h('p', { class: 'summary' }, board.summary_line) : null,
     h('p', { class: 'tally' }, `${tally.join(', ')}.`),
     peopleList(shown, board),
+    skipped.length ? h('p', { class: 'fine' }, T.live.skipped(skipped)) : null,
     board.events.length ? h('h2', { class: 'h2 events-h' }, T.live.events) : null,
     board.events.length ? h('ol', { class: 'events' }, board.events.map((text) => h('li', {}, text))) : null,
   )
@@ -183,7 +201,7 @@ function peopleList(people, board) {
     'ul',
     { class: 'calls' },
     people.map((p) => {
-      const label = T.status[p.status] ?? p.status
+      const label = p.status === 'calling' ? (answered(p, board) ? T.live.talkingRow : T.live.dialingRow) : T.status[p.status] ?? p.status
       return h(
         'li',
         { class: `call${PENDING.has(p.status) ? '' : ' fin'}`, 'data-st': p.status },
